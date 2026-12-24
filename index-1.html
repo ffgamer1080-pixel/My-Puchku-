@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100905">
+<title>One Love, Every Language</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100905;color:#f6dfc0}
+body{font-family:Georgia,"Times New Roman",serif}
+#screen{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#39251a 0%,#1b110b 50%,#080605 100%)}
+#view{width:100%;height:100%;display:block}
+#opening{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(ellipse at center,#2a1a10 0%,#0a0705 72%);transition:opacity 1s ease,visibility 1s}
+#opening.hide{opacity:0;visibility:hidden}
+#opening h1{font-size:clamp(42px,10vw,76px);font-weight:400;margin:0;color:#ffe8c9;text-shadow:0 0 10px #e5ad71,0 0 34px #b96f3c;animation:pulse 1.8s ease-in-out infinite alternate}
+#start{padding:12px 24px;border:1px solid #e2bd91;border-radius:30px;background:#1a100bd9;color:#f8dfbd;font:13px Georgia;letter-spacing:.13em;cursor:pointer}
+#top{position:absolute;z-index:2;top:5.5%;left:0;width:100%;text-align:center;font-size:clamp(19px,4vw,30px);font-style:italic;color:#f3d4ae;text-shadow:0 0 14px #c18a55;opacity:0;transition:opacity .8s;pointer-events:none}
+#top.show{opacity:1}
+#bottom{position:absolute;z-index:2;bottom:6%;left:0;width:100%;padding:0 12px;text-align:center;font-size:clamp(12px,2.9vw,17px);line-height:1.55;color:#f3d9bc;text-shadow:0 0 12px #c08a55;pointer-events:none}
+#sound{position:absolute;right:12px;bottom:12px;z-index:6;border:1px solid #d5ae83a6;border-radius:24px;padding:8px 13px;background:#100a07d9;color:#f6d9b4;font:12px Georgia;cursor:pointer}
+@keyframes pulse{from{transform:scale(.985);opacity:.78}to{transform:scale(1.025);opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="screen">
+ <canvas id="view"></canvas>
+ <div id="top">one love, every language</div>
+ <div id="bottom">he wrote “I love you” in 60 languages<br>and it turned into me</div>
+ <section id="opening"><h1>I love you</h1><button id="start">TAP TO OPEN &amp; PLAY</button></section>
+ <button id="sound" hidden>♫ Sound On</button>
+ <audio id="music" src="music.mp3" loop preload="none"></audio>
+</main>
+<script>
+(()=>{
+"use strict";
+const PHOTO="photo.jpg";
+const phrases=[
+"I love you","Je t'aime","Te amo","Ich liebe dich","Ti amo","愛してる","사랑해","Я тебя люблю","मैं तुमसे प्यार करता हूँ","Seni seviyorum",
+"Eu te amo","Te quiero","Wo ai ni","我愛你","我爱你","Nakupenda","Mahal kita","Saya cinta kamu","Aku cinta kamu","Tôi yêu bạn",
+"Ik hou van jou","Kocham cię","Szeretlek","Te iubesc","Volim te","Ljubim te","Aš tave myliu","Ég elska þig","Σ' αγαπώ","Jeg elsker dig",
+"אני אוהב אותך","أحبك","ฉันรักคุณ","รักนะ","Gihigugma tika","હું તને પ્રેમ કરું છું","আমি তোমাকে ভালোবাসি","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ","నిన్ను ప్రేమిస్తున్నాను","நான் உன்னை காதலிக்கிறேன்",
+"আমি তোমায় ভালোবাসি","Te amo mucho","愛してるよ","Miluji tě","Ma armastan sind","T'estimo","Ti voglio bene","Anh yêu em","Em yêu anh","Obicham te",
+"Jag älskar dig","Minä rakastan sinua","S'agapo","Ya tebya lyublyu","Mahal na mahal kita","Kocham ciebie","Aš myliu tave","Te iubesc mult","Saya sayang kamu","I love you"
+];
+const canvas=document.getElementById("view"),ctx=canvas.getContext("2d");
+const opening=document.getElementById("opening"),start=document.getElementById("start");
+const topLine=document.getElementById("top"),sound=document.getElementById("sound"),audio=document.getElementById("music");
+const photo=new Image();photo.src=PHOTO;
+let W=0,H=0,D=1,started=false,t0=0,raf=0,mosaic=null,mw=0,mh=0,ready=false,failed=false;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){
+ D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);
+ canvas.style.width=W+"px";canvas.style.height=H+"px";
+ ctx.setTransform(D,0,0,D,0,0);
+}
+function makeMosaic(){
+ if(!photo.naturalWidth)return;
+ mw=photo.naturalWidth;mh=photo.naturalHeight;
+ const src=document.createElement("canvas");src.width=mw;src.height=mh;
+ const sc=src.getContext("2d",{willReadFrequently:true});sc.drawImage(photo,0,0);
+ const pixels=sc.getImageData(0,0,mw,mh).data;
+ mosaic=document.createElement("canvas");mosaic.width=mw;mosaic.height=mh;
+ const mc=mosaic.getContext("2d");
+ mc.fillStyle="#160f0a";mc.fillRect(0,0,mw,mh);
+ const cell=11;
+ mc.textAlign="center";mc.textBaseline="middle";
+ for(let y=0,row=0;y<mh;y+=cell,row++){
+  for(let x=0,col=0;x<mw;x+=cell,col++){
+   const i=(y*mw+x)*4;
+   const lum=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];
+   const phrase=phrases[(row*37+col*13+(row*col)%phrases.length)%phrases.length];
+   const brightness=clamp((lum-24)/210,0,1);
+   const alpha=.18+brightness*.78;
+   const warm=clamp(95+lum*.55,95,235);
+   mc.fillStyle=`rgba( ${Math.round(warm)},${Math.round(warm*.78)},${Math.round(warm*.55)},${alpha})`;
+   const fs=clamp(cell*.55,4.2,6.2);
+   mc.font=`${(row+col)%5===0?"bold ":""}${fs}px Georgia`;
+   mc.fillText(phrase,x+cell/2,y+cell/2,cell*1.65);
+  }
+ }
+ ready=true;
+}
+function fitted(){
+ const s=Math.min(W/mw,H/mh);
+ const w=mw*s,h=mh*s;
+ return {x:(W-w)/2,y:(H-h)/2,w,h};
+}
+function drawMosaic(alpha=1){
+ if(!ready)return;
+ const r=fitted();ctx.save();ctx.globalAlpha=alpha;
+ ctx.drawImage(mosaic,r.x,r.y,r.w,r.h);ctx.restore();
+}
+function drawTextField(time,alpha=1){
+ ctx.save();ctx.globalAlpha=alpha;ctx.textAlign="center";ctx.textBaseline="middle";
+ const cellX=Math.max(92,Math.min(130,W/6.8)),cellY=32;
+ const cols=Math.ceil(W/cellX)+2,rows=Math.ceil(H/cellY)+2;
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  const index=(row*cols+col)%phrases.length;
+  const drift=reduced?0:Math.sin(time*.0012+row*.6+col*.3)*8;
+  const x=col*cellX+(row%2)*cellX*.48+drift;
+  const y=row*cellY+drift*.35;
+  ctx.font=`${index%4===0?"bold ":""}${index%5===0?17:13}px Georgia`;
+  ctx.fillStyle=`rgba(239,196,147,${.42+.42*(.5+.5*Math.sin(time*.002+index))})`;
+  ctx.fillText(phrases[index],x,y);
+ }
+ ctx.restore();
+}
+function drawFeatureZoom(nx,ny,zoom){
+ const r=fitted();
+ // Crop from the SAME typography mosaic, never from the original photograph.
+ const sw=mw/zoom,sh=mh/zoom;
+ const sx=clamp(nx*mw-sw/2,0,mw-sw),sy=clamp(ny*mh-sh/2,0,mh-sh);
+ ctx.drawImage(mosaic,sx,sy,sw,sh,0,0,W,H);
+}
+function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+const shots=[
+ {start:7000,end:8700,x:.445,y:.255,z:2.7}, // viewer-left eye
+ {start:8700,end:10100,x:.575,y:.255,z:2.7}, // viewer-right eye
+ {start:10100,end:11550,x:.505,y:.355,z:2.65}, // lips
+ {start:11550,end:14000,x:.675,y:.275,z:2.75} // earring
+];
+function zoomAt(elapsed){
+ const s=shots.find(v=>elapsed>=v.start&&elapsed<v.end);
+ if(!s){if(elapsed>=14000)drawMosaic(1);return;}
+ const local=(elapsed-s.start)/(s.end-s.start);
+ const z=1+(s.z-1)*Math.sin(Math.PI*smooth(local));
+ drawFeatureZoom(s.x,s.y,z);
+}
+function render(now){
+ if(!started)return;
+ if(!t0)t0=now;
+ const e=now-t0;
+ ctx.clearRect(0,0,W,H);
+ if(e<3000){
+  drawTextField(now,clamp(e/350,.0,1));
+  if(e>1700&&ready)drawMosaic(clamp((e-1700)/1300,0,1));
+ }else if(e<7000){
+  drawMosaic(clamp((e-3000)/700,0,1));
+ }else{
+  drawMosaic(1);
+  zoomAt(e);
+ }
+ topLine.classList.toggle("show",e>250);
+ raf=requestAnimationFrame(render);
+}
+async function begin(){
+ if(started)return;
+ started=true;opening.classList.add("hide");sound.hidden=false;
+ try{await audio.play();sound.textContent="♫ Sound Off";}
+ catch(e){sound.textContent="♫ Sound On";}
+ t0=0;raf=requestAnimationFrame(render);
+}
+start.addEventListener("click",begin);
+sound.addEventListener("click",async()=>{
+ if(audio.paused){try{await audio.play();sound.textContent="♫ Sound Off";}catch(e){sound.textContent="♫ Sound On";}}
+ else{audio.pause();sound.textContent="♫ Sound On";}
+});
+photo.addEventListener("load",makeMosaic);
+photo.addEventListener("error",()=>{failed=true;console.error("photo.jpg missing");});
+addEventListener("resize",resize,{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else if(started)raf=requestAnimationFrame(render);});
+resize();
+})();
+</script>
+</body>
+</html>
