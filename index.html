@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0905">
+<title>for her — a little love in every language</title>
+<style>
+:root{color-scheme:dark;--bg:#0e0905;--cream:#ffe1b3;--gold:#f3a958;--muted:#b98c60}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--cream)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;overflow-x:hidden}
+.stage{position:relative;width:min(100vw,56.25vh);height:min(177.7778vw,100vh);min-height:560px;max-height:100svh;aspect-ratio:9/16;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#392316 0%,#1c120b 38%,#0e0905 78%);isolation:isolate}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 22%,#0b0604cc 100%);pointer-events:none;z-index:2}
+#art{position:absolute;inset:0;width:100%;height:64%;z-index:0}
+.caption{position:absolute;z-index:4;top:6%;left:8%;width:84%;min-height:8%;display:grid;place-items:center;text-align:center;font:italic clamp(18px,4.4vw,28px)/1.2 Georgia,serif;color:#fff0d9;text-shadow:0 2px 18px #000,0 0 20px #f3a95855;transition:opacity .5s}
+.hero{position:absolute;z-index:3;top:29%;left:0;width:100%;text-align:center;font:italic clamp(35px,9vw,62px)/1 Georgia,serif;color:#ffe1b3;text-shadow:0 0 10px #f3a958,0 0 35px #f3a958aa,0 0 70px #f3a95855;transition:opacity .8s,transform 1s;pointer-events:none}
+.subtitle{position:absolute;z-index:4;top:64.4%;left:8%;width:84%;text-align:center;color:#e9d3b7;font-size:clamp(10px,2.8vw,14px);letter-spacing:.025em;line-height:1.45}
+.codecard{position:absolute;z-index:5;left:5%;top:70%;width:90%;height:20%;border:1px solid #c88a4c55;border-radius:15px;background:linear-gradient(145deg,#26180fdd,#120c08ed);box-shadow:0 12px 35px #0008,inset 0 1px #ffe1b310;backdrop-filter:blur(12px);padding:11px 13px;overflow:hidden}
+.cardhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:7px;border-bottom:1px solid #d69b5b22;color:#d9b68b;font:11px ui-monospace,monospace}
+.counter{color:var(--gold);font-variant-numeric:tabular-nums}
+.lines{padding-top:7px;font:clamp(8px,2.15vw,11px)/1.8 ui-monospace,SFMono-Regular,monospace;color:#e7cba8}
+.line{display:flex;white-space:pre;min-height:1.8em;opacity:.25;transition:opacity .25s}
+.line.active{opacity:1}.ln{width:18px;flex:none;color:#8b6a4b}.kw{color:#e8a65d}.fn{color:#f4d19d}.str{color:#b9c98a}.caret{display:inline-block;width:6px;height:1em;background:var(--gold);vertical-align:-2px;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.footer{position:absolute;z-index:4;top:94%;left:0;width:100%;text-align:center;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#a27a53}
+.badge{position:absolute;z-index:6;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #f4c58a66;border-radius:30px;background:#26190fbb;backdrop-filter:blur(12px);box-shadow:0 0 22px #f3a95833;color:#ffe5c2;font-size:11px;white-space:nowrap;opacity:0;transition:opacity .35s}
+.spinner{width:10px;height:10px;border:1px solid #f3a958;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;z-index:5;width:27px;height:27px;border:1px solid #ffca80;border-radius:50%;box-shadow:0 0 12px #f3a958, inset 0 0 10px #f3a95855;transform:translate(-50%,-50%) scale(.7);opacity:0;transition:opacity .3s}
+.ring:after{content:"";position:absolute;inset:5px;border:1px solid #ffe1b388;border-radius:50%;animation:pulse 1.4s ease-out infinite}@keyframes pulse{to{transform:scale(1.8);opacity:0}}
+.drawerToggle{position:absolute;z-index:10;right:12px;bottom:10px;border:1px solid #b7804a66;background:#21150dcc;color:#f3c18a;border-radius:20px;padding:7px 11px;font-size:10px}
+.drawer{position:absolute;z-index:12;inset:auto 0 0;background:#130d09f5;border-top:1px solid #c88a4c66;padding:16px;transform:translateY(105%);transition:transform .35s;max-height:72%;overflow:auto;font-size:12px}
+.drawer.open{transform:translateY(0)}.drawer h3{margin:0 0 12px;font:italic 20px Georgia;color:var(--cream)}
+.drawer label{display:block;margin:9px 0 4px;color:#d5b28b}.drawer input[type=text],.drawer textarea{width:100%;background:#24170f;border:1px solid #76502f;color:#ffe1b3;border-radius:7px;padding:8px;font:12px inherit}
+.drawer textarea{min-height:55px}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.drawer button,.drawer .filebtn{border:1px solid #b7804a77;background:#2b1b10;color:#ffe1b3;border-radius:8px;padding:8px 10px;font-size:11px}
+#photo{display:none}.hint{color:#a98969;font-size:10px;line-height:1.4;margin-top:9px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(min-width:700px){.stage{border:1px solid #61412755;box-shadow:0 20px 90px #0009}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="A 15 second animated love note">
+ <canvas id="art"></canvas>
+ <div class="caption" id="caption">before 2026 ends, he sent me this</div>
+ <div class="hero" id="hero">I love you</div>
+ <div class="subtitle" id="subtitle">he wrote "I love you" in 60 languages and it turned into me</div>
+ <section class="codecard" aria-label="Animated TypeScript code">
+  <div class="cardhead"><span>for-her.ts</span><span class="counter"><span id="count">186</span> "I love you"s</span></div>
+  <div class="lines" id="lines"></div>
+ </section>
+ <div class="footer" id="footer">made of a thousand little ways to say it</div>
+ <div class="ring" id="ring"></div><div class="badge" id="badge"><span class="spinner"></span><span id="badgeText">Icelandic</span></div>
+ <button class="drawerToggle" id="drawerToggle" aria-expanded="false">Customize / Export</button>
+ <aside class="drawer" id="drawer">
+  <h3>Make it yours</h3>
+  <label for="photo">Portrait photo</label><input id="photo" type="file" accept="image/*"><label class="filebtn" for="photo">Choose herPhoto…</label>
+  <label for="cap1">Opening caption</label><input id="cap1" type="text" value="before 2026 ends, he sent me this">
+  <label for="subEdit">Subtitle</label><input id="subEdit" type="text" value='he wrote "I love you" in 60 languages and it turned into me'>
+  <label for="labels">Language labels (comma separated)</label><input id="labels" type="text" value="Icelandic, Filipino, Persian, Marathi">
+  <label for="linkEdit">Bottom label / link text</label><input id="linkEdit" type="text" value="made of a thousand little ways to say it">
+  <div class="actions"><button id="play">Pause</button><button id="replay">Replay</button><button id="audio">Audio: off</button><button id="export">Export HTML</button></div>
+  <p class="hint">Portraits stay local in your browser. Export downloads this standalone page; the uploaded portrait is not embedded, so choose it again after opening the export.</p>
+ </aside>
+</main>
+<script>
+(()=>{
+"use strict";
+const D=15.2, stage=document.getElementById('stage'), canvas=document.getElementById('art'),ctx=canvas.getContext('2d',{alpha:true});
+const caption=document.getElementById('caption'),hero=document.getElementById('hero'),countEl=document.getElementById('count'),linesEl=document.getElementById('lines');
+const ring=document.getElementById('ring'),badge=document.getElementById('badge'),badgeText=document.getElementById('badgeText');
+const labels=['Icelandic','Filipino','Persian','Marathi'];
+const points=[{x:.52,y:.33,b:.29,start:8.2,end:9.2},{x:.54,y:.41,b:.37,start:9.8,end:10.5},{x:.52,y:.51,b:.47,start:11.3,end:12.1},{x:.42,y:.40,b:.36,start:13.5,end:14.2}];
+const translations=['I love you','Te amo','Je t’aime','Ich liebe dich','Ti amo','Eu te amo','Я тебя люблю','मैं तुमसे प्यार करता हूँ','আমি তোমাকে ভালোবাসি','愛してる','사랑해','我爱你','我愛你','أحبك','دوستت دارم','Mahal kita','Nakupenda','Jeg elsker dig','Ik hou van jou','Ikke?','Kocham cię','Seni seviyorum','אני אוהב אותך','Σ’ αγαπώ','Aš tave myliu','Volim te','T’estimo','Mi amas vin','Rwy’n dy garu di','Ek het jou lief','Ninakupenda','Aloha wau iā ʻoe','Miluji tě','Ljubim te','Te iubesc','Szeretlek','愛してるよ','હું તને પ્રેમ કરું છું','நான் உன்னை காதலிக்கிறேன்','ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ','আমি তোমায় ভালোবাসি','میں تم سے محبت کرتا ہوں','Я кохаю тебе','Обичам те','Ik hou van je','Jag älskar dig','Jeg elsker deg','Rakastan sinua','Ég elska þig','T’estimo molt','Volim te puno','Kuv hlub koj','我愛你呀','사랑합니다','אני אוהבת אותך','أحبكِ','دوست دارم','माझं तुझ्यावर प्रेम आहे','愛しています','Te quiero','Love you'];
+const code=[
+{t:"type('I love you')",s:0,e:.7},
+{t:"const words = inEveryLanguage(60)",s:.7,e:1.6},
+{t:"camera.pullOut({ slowly: true })",s:1.7,e:2.7},
+{t:"words.turnInto(herPhoto)",s:2.8,e:4.5},
+{t:"touch(eyes, smile, pearl).glow()",s:6.5,e:10},
+{t:"send(herLink)",s:13.8,e:14.6}
+];
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+linesEl.innerHTML=code.map((c,i)=>`<div class="line" id="line${i}"><span class="ln">${i+1}</span><span class="code"></span></div>`).join('');
+let start=performance.now(),paused=false,elapsed=0,last=0,photo=null,audioOn=false,audioCtx=null;
+let W=0,H=0,dpr=1,portraitCanvas=document.createElement('canvas'),pctx=portraitCanvas.getContext('2d'),portraitReady=false;
+function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*.64*dpr);canvas.style.width=W+'px';canvas.style.height=(H*.64)+'px';ctx.setTransform(dpr,0,0,dpr,0,0);makeFallback();}
+function makeFallback(){
+ const w=300,h=380;portraitCanvas.width=w;portraitCanvas.height=h;
+ const g=pctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#b78a5d');g.addColorStop(1,'#3a2418');pctx.fillStyle=g;pctx.fillRect(0,0,w,h);
+ // A softly lit, intentionally stylized portrait silhouette with facial features.
+ pctx.fillStyle='#5b3827';pctx.beginPath();pctx.ellipse(150,177,91,127,0,0,Math.PI*2);pctx.fill();
+ pctx.fillStyle='#d9b18a';pctx.beginPath();pctx.ellipse(150,164,72,101,0,0,Math.PI*2);pctx.fill();
+ pctx.fillStyle='#3d251b';pctx.beginPath();pctx.ellipse(150,91,83,58,0,Math.PI,Math.PI*2);pctx.fill();pctx.fillRect(69,88,22,125);
+ pctx.beginPath();pctx.ellipse(150,112,77,40,0,Math.PI,Math.PI*2);pctx.fill();
+ pctx.strokeStyle='#68412d';pctx.lineWidth=4;pctx.beginPath();pctx.moveTo(111,157);pctx.quadraticCurveTo(125,149,137,157);pctx.moveTo(164,157);pctx.quadraticCurveTo(177,149,190,157);pctx.stroke();
+ pctx.fillStyle='#3a241b';pctx.beginPath();pctx.ellipse(125,160,5,3,0,0,7);pctx.ellipse(177,160,5,3,0,0,7);pctx.fill();
+ pctx.strokeStyle='#9a5948';pctx.lineWidth=3;pctx.beginPath();pctx.moveTo(132,205);pctx.quadraticCurveTo(151,223,171,204);pctx.stroke();
+ pctx.fillStyle='#6a4030';pctx.beginPath();pctx.ellipse(150,335,102,74,0,Math.PI,Math.PI*2);pctx.fill();
+ portraitReady=true;
+}
+function setPhoto(file){const img=new Image();img.onload=()=>{photo=img;};img.src=URL.createObjectURL(file);}
+function draw(t){
+ const cw=W,ch=H*.64;ctx.clearRect(0,0,cw,ch);
+ const phase=Math.min(1,t/4.5),pull=t<1.7?1.45:1.45-(.45*Math.min(1,(t-1.7)/2.8));
+ const cx=cw/2,cy=ch*.48;
+ ctx.save();ctx.translate(cx,cy);ctx.scale(pull,pull);ctx.translate(-cx,-cy);
+ const img=photo||portraitCanvas;
+ if(t>1.65){
+  const a=Math.min(1,(t-1.65)/2.5);ctx.globalAlpha=.12+.88*a;
+  const pw=cw*.66,ph=ch*.93;
+  ctx.filter='sepia(.65) grayscale(.55) contrast(1.08)';
+  ctx.drawImage(img,cx-pw/2,cy-ph*.47,pw,ph);
+  ctx.filter='none';
+  // Warm pixel-luminance texture overlays the portrait to retain the language-to-image motif.
+  ctx.globalAlpha=.12*(1-a)+.19*a;ctx.font='10px Georgia';ctx.textAlign='center';
+  for(let y=0;y<ch;y+=12)for(let x=0;x<cw;x+=12){
+   const pick=translations[(Math.floor(x/12)*7+Math.floor(y/12)*11)%translations.length];
+   ctx.fillStyle=(x+y)%3?'#f4c58b':'#fff0d5';ctx.fillText(pick.slice(0,3),x,y);
+  }
+ }else{
+  ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
+  const n=translations.length,cols=7,rows=Math.ceil(n/cols);
+  translations.forEach((word,i)=>{const x=((i%cols)+.5)*cw/cols,y=55+Math.floor(i/cols)*Math.max(24,(ch-85)/rows);
+   ctx.font=`${10+(i%3)*2}px Georgia`;ctx.fillStyle=`rgba(255,218,170,${.25+.35*Math.sin(t*2+i)})`;ctx.fillText(word,x,y);});
+ }
+ ctx.restore();
+ const glow=ctx.createRadialGradient(cx,ch*.4,2,cx,ch*.4,cw*.48);glow.addColorStop(0,'#eaa45a18');glow.addColorStop(1,'#eaa45a00');ctx.fillStyle=glow;ctx.fillRect(0,0,cw,ch);
+}
+function typed(c,t){if(t<c.s)return '';if(t>=c.e)return c.t;const p=(t-c.s)/(c.e-c.s);return c.t.slice(0,Math.floor(p*c.t.length));}
+function update(t){
+ const cap=t<1.3?'before 2026 ends, he sent me this':t<2.8?'one love':t<4.5?'until it became you':'';
+ caption.textContent=cap;caption.style.opacity=t<7.2?(t>1.3&&t<4.5?1:.98):Math.max(0,1-(t-7.2)/.45);
+ if(t>=1.3&&t<4.5&&t>2.8)caption.textContent='until it became you';
+ hero.style.opacity=t<1.55?1:Math.max(0,1-(t-1.55)/.7);hero.style.transform=`scale(${1+Math.min(.08,t/15)})`;
+ const n=t<3?Math.round(186+(14442-186)*Math.min(1,t/3)**1.15):14442;countEl.textContent=n.toLocaleString('en-US');
+ code.forEach((c,i)=>{const el=document.getElementById('line'+i),s=typed(c,t);el.classList.toggle('active',t>=c.s&&t<=c.e);el.querySelector('.code').innerHTML=esc(s)+(t>=c.s&&t<=c.e?'<i class="caret"></i>':'');});
+ let active=-1;points.forEach((p,i)=>{if(t>=p.start&&t<=p.end)active=i;});
+ if(active>=0){const p=points[active];ring.style.left=(p.x*100)+'%';ring.style.top=(p.y/0.64*64)+'%';ring.style.opacity=1;badge.style.left=(p.x*100)+'%';badge.style.top=(p.b/0.64*64)+'%';badge.style.opacity=1;badgeText.textContent=labels[active]||'Love';}
+ else{ring.style.opacity=0;badge.style.opacity=0;}
+}
+function frame(now){if(!paused){elapsed=(now-start)/1000;if(elapsed>=D){elapsed=0;start=now;} }const t=elapsed;draw(t);update(t);last=now;raf=requestAnimationFrame(frame);}
+let raf=0;function play(){paused=false;start=performance.now()-elapsed*1000;document.getElementById('play').textContent='Pause';}
+function pause(){paused=true;document.getElementById('play').textContent='Play';}
+document.getElementById('play').onclick=()=>paused?play():pause();
+document.getElementById('replay').onclick=()=>{elapsed=0;start=performance.now();play();};
+document.getElementById('drawerToggle').onclick=()=>{const open=document.getElementById('drawer').classList.toggle('open');document.getElementById('drawerToggle').setAttribute('aria-expanded',open);};
+document.getElementById('photo').onchange=e=>{if(e.target.files[0])setPhoto(e.target.files[0]);};
+document.getElementById('cap1').oninput=e=>{if(elapsed<1.3)caption.textContent=e.target.value;};
+document.getElementById('subEdit').oninput=e=>document.getElementById('subtitle').textContent=e.target.value;
+document.getElementById('labels').onchange=e=>{const a=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);a.forEach((v,i)=>labels[i]=v);};
+document.getElementById('linkEdit').oninput=e=>document.getElementById('footer').textContent=e.target.value;
+document.getElementById('audio').onclick=()=>{audioOn=!audioOn;document.getElementById('audio').textContent='Audio: '+(audioOn?'on':'off');if(audioOn){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=110;g.gain.value=.012;o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.22);}catch(e){}}};
+document.getElementById('export').onclick=()=>{const blob=new Blob([ '<!doctype html>\\n'+document.documentElement.outerHTML],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='for-her.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){document.documentElement.style.setProperty('--unused','0');}
+window.addEventListener('resize',resize,{passive:true});resize();start=performance.now();raf=requestAnimationFrame(frame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else if(!paused)raf=requestAnimationFrame(frame);});
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);if(audioCtx)audioCtx.close();});
+})();
+</script>
+</body>
+</html>
