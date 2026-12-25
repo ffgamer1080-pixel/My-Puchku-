@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e0905" />
+  <meta name="description" content="One love, every language." />
+  <title>One Love, Every Language</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --espresso: #0e0905;
+  --espresso-mid: #1c120b;
+  --gold: #ffe1b3;
+  --amber: #f3a958;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--espresso);
+}
+
+body {
+  display: grid;
+  place-items: center;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.page {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 48%, #24160d 0%, #120b07 46%, #0e0905 100%);
+}
+
+/* 9:16 story canvas. On larger screens it stays phone-sized and centered. */
+.scene {
+  position: relative;
+  isolation: isolate;
+  width: min(100vw, 56.25vh);
+  height: min(100svh, 177.7778vw);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: linear-gradient(155deg, #1c120b 0%, #100a06 52%, #0e0905 100%);
+  box-shadow: 0 0 70px rgba(0, 0, 0, .72), 0 0 35px rgba(172, 95, 35, .10);
+}
+
+#loveCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.grain, .vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.grain {
+  z-index: 2;
+  opacity: .105;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+.vignette {
+  z-index: 3;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(7, 4, 2, .2) 72%, rgba(5, 3, 2, .72) 100%);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-aspect-ratio: 9/16) {
+  .scene { width: 100vw; height: 177.7778vw; }
+}
+
+@media (min-aspect-ratio: 9/16) {
+  .scene { width: min(100vw, 56.25vh); height: min(100svh, 177.7778vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The artwork remains animated to preserve the timed reveal; reduced-motion
+     users still get a slower, gentler loop controlled in script.js. */
+}
+
+  </style>
+</head>
+<body>
+  <main class="page" aria-label="One love, every language">
+    <section class="scene" aria-label="Animated love message">
+      <canvas id="loveCanvas" aria-hidden="true"></canvas>
+      <div id="photoError" class="photo-error" hidden>photo.jpg नहीं मिली। इसे index.html के साथ उसी फ़ोल्डर में रखो।</div>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="sr-only" aria-live="polite">
+        Before 2026 ends, he sent me this. I love you in 60 languages, until it became you.
+      </div>
+    </section>
+  </main>
+  <script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('loveCanvas');
+  const photoError = document.getElementById('photoError');
+  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+  if (!ctx) return;
+
+  // The requested story duration from the original brief.
+  const LOOP_MS = 15200;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const phrases = [
+    ['English', 'I love you'], ['Spanish', 'Te amo'], ['French', "Je t’aime"],
+    ['German', 'Ich liebe dich'], ['Italian', 'Ti amo'], ['Portuguese', 'Eu te amo'],
+    ['Dutch', 'Ik hou van jou'], ['Swedish', 'Jag älskar dig'], ['Norwegian', 'Jeg elsker deg'],
+    ['Danish', 'Jeg elsker dig'], ['Finnish', 'Rakastan sinua'], ['Icelandic', 'Ég elska þig'],
+    ['Polish', 'Kocham cię'], ['Czech', 'Miluji tě'], ['Slovak', 'Ľúbim ťa'],
+    ['Hungarian', 'Szeretlek'], ['Romanian', 'Te iubesc'], ['Greek', 'Σ’ αγαπώ'],
+    ['Russian', 'Я тебя люблю'], ['Ukrainian', 'Я тебе кохаю'], ['Bulgarian', 'Обичам те'],
+    ['Serbian', 'Волим те'], ['Croatian', 'Volim te'], ['Albanian', 'Të dua'],
+    ['Turkish', 'Seni seviyorum'], ['Arabic', 'أحبك'], ['Hebrew', 'אני אוהב אותך'],
+    ['Persian', 'دوستت دارم'], ['Urdu', 'میں تم سے محبت کرتا ہوں'],
+    ['Hindi', 'मैं तुमसे प्यार करता हूँ'], ['Bengali', 'আমি তোমাকে ভালোবাসি'],
+    ['Punjabi', 'ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ'], ['Gujarati', 'હું તને પ્રેમ કરું છું'],
+    ['Marathi', 'माझं तुझ्यावर प्रेम आहे'], ['Tamil', 'நான் உன்னை காதலிக்கிறேன்'],
+    ['Telugu', 'నేను నిన్ను ప్రేమిస్తున్నాను'], ['Kannada', 'ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ'],
+    ['Malayalam', 'ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു'], ['Nepali', 'म तिमीलाई माया गर्छु'],
+    ['Chinese', '我爱你'], ['Japanese', '愛してる'], ['Korean', '사랑해'], ['Thai', 'ฉันรักคุณ'],
+    ['Vietnamese', 'Anh yêu em'], ['Indonesian', 'Aku cinta kamu'], ['Malay', 'Saya cintakan awak'],
+    ['Filipino', 'Mahal kita'], ['Swahili', 'Nakupenda'], ['Zulu', 'Ngiyakuthanda'],
+    ['Afrikaans', 'Ek is lief vir jou'], ['Yoruba', 'Mo nifẹ rẹ'],
+    ['Igbo', 'A hụrụ m gị n’anya'], ['Hausa', 'Ina son ka'], ['Amharic', 'እወድሃለሁ'],
+    ['Somali', 'Waan ku jeclahay'], ['Latin', 'Te amo'], ['Irish', 'Tá grá agam duit'],
+    ['Welsh', 'Rwy’n dy garu di'], ['Basque', 'Maite zaitut'], ['Estonian', 'Ma armastan sind']
+  ];
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let startTime = 0;
+  let rafId = 0;
+  let photo = null;
+  let photoReady = false;
+  let lastSampleWidth = 0;
+  let lastSampleHeight = 0;
+  let portraitParticles = [];
+
+  // Portrait text is rasterized once after photo.jpg loads, then drawn as one
+  // texture each frame so the animation remains light on mobile devices.
+  const portraitTexture = document.createElement('canvas');
+  const portraitCtx = portraitTexture.getContext('2d', { willReadFrequently: true });
+
+  const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+  const ease = (v) => {
+    const x = clamp(v);
+    return x * x * (3 - 2 * x);
+  };
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // Seeded random makes all drifting word positions stable between frames.
+  function seeded(seed) {
+    let x = seed >>> 0;
+    return () => {
+      x = (x * 1664525 + 1013904223) >>> 0;
+      return x / 4294967296;
+    };
+  }
+  const rand = seeded(602026);
+
+  const wordCloud = Array.from({ length: 420 }, (_, i) => {
+    const phrase = phrases[i % phrases.length][1];
+    const col = i % 21;
+    const row = Math.floor(i / 21);
+    return {
+      phrase,
+      x: (col + .18 + rand() * .64) / 21,
+      y: (row + .12 + rand() * .78) / 20,
+      size: 9 + rand() * 14,
+      alpha: .34 + rand() * .54,
+      drift: (rand() - .5) * 15,
+      tilt: (rand() - .5) * .075,
+      gold: rand()
+    };
+  });
+
+  const dust = Array.from({ length: 95 }, () => ({
+    x: rand(), y: rand(), r: .35 + rand() * 1.35,
+    a: .06 + rand() * .26, speed: .12 + rand() * .55,
+    phase: rand() * Math.PI * 2
+  }));
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    width = Math.max(1, rect.width);
+    height = Math.max(1, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (photoReady) buildPortraitSamples();
+  }
+
+  function loadPhoto() {
+    photo = new Image();
+    photo.onload = () => {
+      photoReady = true;
+      photoError.hidden = true;
+      buildPortraitSamples();
+    };
+    photo.onerror = () => {
+      photoReady = false;
+      photoError.hidden = false;
+      // The word animation continues; the portrait appears as soon as photo.jpg is valid.
+    };
+    photo.src = new URL('./photo.jpg', document.baseURI).href;
+  }
+
+  function coverRect(img, targetW, targetH) {
+    const scale = Math.max(targetW / img.width, targetH / img.height);
+    const sw = targetW / scale;
+    const sh = targetH / scale;
+    // A slightly lifted crop keeps faces near the visual center for portrait photos.
+    const sx = (img.width - sw) / 2;
+    const sy = Math.max(0, Math.min(img.height - sh, (img.height - sh) * .38));
+    return { sx, sy, sw, sh };
+  }
+
+  function buildPortraitSamples() {
+    if (!photoReady || !width || !height || !portraitCtx) return;
+    // Render the source photo into a temporary sampling surface. The visible
+    // portrait below is rebuilt ONLY from tiny multilingual text glyphs.
+    const textureWidth = Math.max(720, Math.min(1500, Math.round(width * 2.2)));
+    const textureHeight = Math.round(textureWidth * height / width);
+    portraitTexture.width = textureWidth;
+    portraitTexture.height = textureHeight;
+
+    const sample = document.createElement('canvas');
+    sample.width = textureWidth;
+    sample.height = textureHeight;
+    const sampleCtx = sample.getContext('2d', { willReadFrequently: true });
+    const crop = coverRect(photo, textureWidth, textureHeight);
+    sampleCtx.filter = 'grayscale(1) sepia(.72) contrast(1.28) brightness(.92)';
+    sampleCtx.drawImage(photo, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, textureWidth, textureHeight);
+    sampleCtx.filter = 'none';
+
+    try {
+      const pixels = sampleCtx.getImageData(0, 0, textureWidth, textureHeight).data;
+      // Dense word/letter mosaic: each tiny glyph is a real pixel of the portrait.
+      const cols = Math.max(105, Math.min(210, Math.round(width * .29)));
+      const rows = Math.round(cols * textureHeight / textureWidth);
+      const cellW = textureWidth / cols;
+      const cellH = textureHeight / rows;
+      const glyphStream = phrases.map(p => p[1] + '  ·  ').join(' ').replace(/\s+/g, ' ');
+      let cursor = 0;
+      portraitParticles = [];
+
+      portraitCtx.clearRect(0, 0, textureWidth, textureHeight);
+      portraitCtx.fillStyle = '#100a06';
+      portraitCtx.fillRect(0, 0, textureWidth, textureHeight);
+      portraitCtx.textAlign = 'center';
+      portraitCtx.textBaseline = 'middle';
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const sx = Math.min(textureWidth - 1, Math.floor((col + .5) * cellW));
+          const sy = Math.min(textureHeight - 1, Math.floor((row + .5) * cellH));
+          const at = (sy * textureWidth + sx) * 4;
+          const lum = (pixels[at] * .299 + pixels[at + 1] * .587 + pixels[at + 2] * .114) / 255;
+          // Darker photo areas receive denser/brighter glyphs; highlights stay airy.
+          const ch = glyphStream[cursor++ % glyphStream.length];
+          const density = 1 - lum;
+          // Each glyph is a tiny text-pixel with a stable final destination.
+          // Its starting point is scattered around a close-up focal area.
+          const tx = col * cellW + cellW * .5;
+          const ty = row * cellH + cellH * .52;
+          const spread = .95 + density * .55;
+          const startX = textureWidth * .49 + (rand() - .5) * textureWidth * spread;
+          const startY = textureHeight * .32 + (rand() - .5) * textureHeight * spread;
+          portraitParticles.push({
+            ch, sx: startX, sy: startY, tx, ty,
+            delay: rand() * .22,
+            size: Math.max(5.2, cellH * (.68 + density * .22)),
+            alpha: .22 + density * .76,
+            warm: Math.round(128 + lum * 48),
+            italic: (row + col) % 11 === 0
+          });
+        }
+      }
+
+      // Delicate warm tint without putting the original photograph back underneath.
+      portraitCtx.fillStyle = 'rgba(190, 116, 57, .075)';
+      portraitCtx.fillRect(0, 0, textureWidth, textureHeight);
+      lastSampleWidth = width;
+      lastSampleHeight = height;
+    } catch (_) {
+      // If pixel sampling is blocked, the user still sees a clear sepia photo.
+      portraitCtx.clearRect(0, 0, textureWidth, textureHeight);
+      portraitCtx.filter = 'grayscale(1) sepia(.9) contrast(1.2)';
+      portraitCtx.drawImage(photo, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, textureWidth, textureHeight);
+      portraitCtx.filter = 'none';
+      lastSampleWidth = width;
+      lastSampleHeight = height;
+    }
+  }
+
+  function drawBackground(t) {
+    const bg = ctx.createLinearGradient(0, 0, width * .8, height);
+    bg.addColorStop(0, '#1c120b');
+    bg.addColorStop(.48, '#120b07');
+    bg.addColorStop(1, '#0e0905');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const glow = ctx.createRadialGradient(width * .51, height * .45, 0, width * .51, height * .45, width * .75);
+    glow.addColorStop(0, `rgba(164, 91, 37, ${.17 + .025 * Math.sin(t * .001)})`);
+    glow.addColorStop(.55, 'rgba(89, 45, 20, .08)');
+    glow.addColorStop(1, 'rgba(10, 5, 2, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    dust.forEach((p) => {
+      const y = (p.y + (t / 1000) * p.speed * .018) % 1;
+      const pulse = .7 + .3 * Math.sin(t * .0012 + p.phase);
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(255, 209, 155, ${p.a * pulse})`;
+      ctx.arc(p.x * width, y * height, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function drawHeader(t) {
+    const intro = t < 3100;
+    const final = t > 11100;
+    const label = intro ? 'before 2026 ends,\nhe sent me this' : final ? 'until it became you' : 'one love, every language';
+    const alpha = intro
+      ? Math.min(1, t / 520) * (t > 2750 ? 1 - ease((t - 2750) / 600) : 1)
+      : final
+        ? ease((t - 10800) / 850)
+        : ease((t - 2450) / 900) * (1 - ease((t - 10300) / 750));
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffe1b3';
+    ctx.shadowColor = 'rgba(243, 169, 88, .48)';
+    ctx.shadowBlur = 14;
+    const base = width * (final ? .061 : .057);
+    ctx.font = `italic ${base}px Georgia, 'Times New Roman', serif`;
+    const lines = label.split('\n');
+    const y = height * .105;
+    const lineGap = base * 1.08;
+    lines.forEach((line, i) => ctx.fillText(line, width / 2, y + (i - (lines.length - 1) / 2) * lineGap));
+    ctx.restore();
+  }
+
+  function drawFooter() {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255, 250, 244, .96)';
+    ctx.shadowColor = 'rgba(255, 232, 206, .16)';
+    ctx.shadowBlur = 6;
+    const size = Math.max(10, width * .0325);
+    ctx.font = `600 ${size}px Arial, Helvetica, sans-serif`;
+    ctx.fillText('he wrote “I love you” in 60 languages', width / 2, height * .925);
+    ctx.fillText('and it turned into me', width / 2, height * .958);
+    ctx.restore();
+  }
+
+  function drawCenterTitle(t) {
+    const appear = ease(t / 600);
+    const disappear = 1 - ease((t - 3600) / 1800);
+    const alpha = appear * disappear;
+    if (alpha <= .005) return;
+    const shrink = ease((t - 2200) / 2500);
+    const size = lerp(width * .135, width * .082, shrink);
+    const pulse = 1 + Math.sin(t * .004) * .014;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(width / 2, height * .405);
+    ctx.scale(pulse, pulse);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `600 ${size}px Georgia, 'Times New Roman', serif`;
+    ctx.fillStyle = '#fff0d9';
+    ctx.shadowColor = '#f3a958';
+    ctx.shadowBlur = 9 + 17 * pulse;
+    ctx.fillText('I love you', 0, 0);
+    ctx.shadowBlur = 30;
+    ctx.globalAlpha *= .34;
+    ctx.fillText('I love you', 0, 0);
+    ctx.restore();
+  }
+
+  function drawSoftWordCloud(t, amount) {
+    if (amount <= .001) return;
+    const fieldScale = lerp(.58, 1.0, amount);
+    const alphaMultiplier = amount;
+    const driftTime = t * .00012;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, height * .015, width, height * .9);
+    ctx.clip();
+    wordCloud.forEach((w, i) => {
+      const x = w.x * width + Math.sin(driftTime + i * .21) * w.drift;
+      const y = w.y * height + Math.cos(driftTime * .8 + i * .13) * 3;
+      const size = w.size * (width / 360) * fieldScale;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(w.tilt);
+      ctx.font = `${i % 7 === 0 ? 'italic ' : ''}${size}px Georgia, 'Times New Roman', serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const a = w.alpha * alphaMultiplier * (w.gold > .68 ? .98 : .72);
+      ctx.fillStyle = w.gold > .68
+        ? `rgba(255, 218, 167, ${a})`
+        : `rgba(226, 159, 91, ${a * .88})`;
+      ctx.shadowColor = w.gold > .68 ? 'rgba(255, 191, 117, .38)' : 'rgba(181, 99, 44, .22)';
+      ctx.shadowBlur = amount > .72 ? 4 : 2;
+      ctx.fillText(w.phrase, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function drawLargeLanguageWall(t, amount) {
+    if (amount <= 0) return;
+    const stepY = Math.max(20, width * .078);
+    const stepX = Math.max(105, width * .39);
+    const rows = Math.ceil(height / stepY) + 2;
+    const cols = Math.ceil(width / stepX) + 2;
+    ctx.save();
+    ctx.globalAlpha = amount;
+    ctx.beginPath();
+    ctx.rect(0, height * .025, width, height * .88);
+    ctx.clip();
+    for (let row = -1; row < rows; row++) {
+      for (let col = -1; col < cols; col++) {
+        const idx = (row * 7 + col * 11 + 900) % phrases.length;
+        const phrase = phrases[(idx + phrases.length) % phrases.length][1];
+        const x = col * stepX + ((row % 2) * stepX * .48) + Math.sin(t * .0005 + row) * 5;
+        const y = row * stepY + Math.cos(t * .0004 + col) * 2;
+        const sz = width * (.038 + ((row + col + 20) % 3) * .008);
+        ctx.font = `${row % 3 === 0 ? 'italic ' : ''}${sz}px Georgia, 'Times New Roman', serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = `rgba(255, ${190 + (row % 4) * 9}, ${127 + (col % 3) * 12}, ${.44 + .25 * Math.sin((row + col) * .7) ** 2})`;
+        ctx.shadowColor = 'rgba(243, 169, 88, .45)';
+        ctx.shadowBlur = 6;
+        ctx.fillText(phrase, x, y);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPortrait(t, alpha) {
+    if (alpha <= .001) return;
+    if (!photoReady || !photo) {
+      drawLargeLanguageWall(t, alpha * .85);
+      return;
+    }
+    if (lastSampleWidth !== width || lastSampleHeight !== height) buildPortraitSamples();
+
+    // Start extremely close inside floating multilingual text. The words then
+    // fly into their image-pixel destinations while the camera pulls back.
+    const assemble = ease((t - 6900) / 6100);
+    const cameraPull = ease((t - 6900) / 6900);
+    const cameraScale = lerp(3.15, 1.0, cameraPull);
+    const focusX = width * .49;
+    const focusY = height * .32;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(focusX, focusY);
+    ctx.scale(cameraScale, cameraScale);
+    ctx.translate(-focusX, -focusY);
+
+    const tw = portraitTexture.width || Math.round(width * 2.2);
+    const th = portraitTexture.height || Math.round(tw * height / width);
+    const sx = width / tw;
+    const sy = height / th;
+    const glyphScale = lerp(1.65, 1.0, assemble);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    portraitParticles.forEach((p) => {
+      const local = ease((assemble - p.delay) / (1 - p.delay));
+      const x = lerp(p.sx, p.tx, local) * sx;
+      const y = lerp(p.sy, p.ty, local) * sy;
+      const size = Math.max(2.5, p.size * sx * glyphScale);
+      ctx.font = `${p.italic ? 'italic ' : ''}${size}px Georgia, 'Times New Roman', serif`;
+      ctx.fillStyle = `rgba(255, ${Math.round(190 + (255 - p.warm) * .18)}, ${p.warm}, ${p.alpha * (.52 + .48 * local)})`;
+      ctx.shadowColor = 'rgba(243, 169, 88, .30)';
+      ctx.shadowBlur = local < .8 ? 1.2 : .35;
+      ctx.fillText(p.ch, x, y);
+    });
+
+    ctx.globalAlpha = alpha * assemble * .08;
+    ctx.fillStyle = '#d69a5b';
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
+
+  function drawScanLines(t, amount) {
+    if (amount <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = amount * .14;
+    ctx.fillStyle = '#ffe0ba';
+    const offset = Math.floor((t * .012) % 5);
+    for (let y = offset; y < height; y += 5) ctx.fillRect(0, y, width, .55);
+    ctx.restore();
+  }
+
+  function render(now) {
+    if (!startTime) startTime = now;
+    const elapsed = prefersReducedMotion ? (now - startTime) * .55 : (now - startTime);
+    const t = elapsed % LOOP_MS;
+
+    drawBackground(t);
+
+    // Words build from a few phrases into a full-screen wall.
+    const cloudIn = ease((t - 900) / 2200);
+    const wallIn = ease((t - 3300) / 2700);
+    const portraitIn = ease((t - 6800) / 3900);
+    const portraitHold = t > 10800 ? 1 : portraitIn;
+    const cloudFade = 1 - ease((t - 7200) / 1900);
+
+    drawSoftWordCloud(t, Math.max(cloudIn * cloudFade, .02));
+    drawLargeLanguageWall(t, wallIn * (1 - ease((t - 8000) / 1300)));
+    drawPortrait(t, portraitHold);
+    drawCenterTitle(t);
+    drawHeader(t);
+    drawFooter();
+    drawScanLines(t, .12 + portraitHold * .32);
+
+    rafId = window.requestAnimationFrame(render);
+  }
+
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      window.cancelAnimationFrame(rafId);
+    } else {
+      startTime = 0;
+      rafId = window.requestAnimationFrame(render);
+    }
+  });
+
+  resize();
+  loadPhoto();
+  rafId = window.requestAnimationFrame(render);
+})();
+
+  </script>
+</body>
+</html>
