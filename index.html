@@ -11,7 +11,7 @@
       padding: 0;
     }
     body {
-      background: radial-gradient(circle at center, #130d0a 0%, #060403 100%);
+      background: radial-gradient(circle at center, #110c09 0%, #050302 100%);
       color: #f3e5d8;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
@@ -28,7 +28,7 @@
     .vignette {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(4, 2, 1, 0.88) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(4, 2, 1, 0.9) 100%);
       pointer-events: none;
       z-index: 5;
     }
@@ -101,10 +101,10 @@
       transform: translateY(-5px);
     }
 
-    /* Glassmorphism Language Tag Pill */
+    /* Floating Language Tag Pill */
     #lang-tag {
       position: absolute;
-      background: rgba(255, 245, 235, 0.92);
+      background: rgba(255, 245, 235, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #120e0a;
@@ -147,7 +147,7 @@
 
   <div class="vignette"></div>
 
-  <!-- Intro Screen -->
+  <!-- Touch to start -->
   <div id="start-overlay">
     <div class="tap-heart">♡</div>
     <div class="tap-text">Tap anywhere to open</div>
@@ -166,7 +166,6 @@
   </div>
 
   <script>
-    // Clean, crisp phrases that render cleanly on canvas without bleeding
     const languages = [
       { text: "I love you", lang: "English" },
       { text: "Te amo", lang: "Spanish" },
@@ -228,8 +227,8 @@
     });
 
     function initCanvas() {
-      // Crisp High-DPI canvas setup
-      const maxW = Math.min(window.innerWidth * 0.96, 480);
+      // Full responsive canvas covering phone viewport proportionally
+      const maxW = Math.min(window.innerWidth * 0.95, 480);
       const aspect = img.height / img.width;
       canvas.width = maxW;
       canvas.height = maxW * aspect;
@@ -246,24 +245,21 @@
       const imgData = tempCtx.getImageData(0, 0, canvas.width, canvas.height).data;
       particles = [];
 
-      // NO-OVERLAP GRID: Rows and Column step sizes precisely spaced
-      const rowHeight = 11; // Clear vertical separation between lines
+      // DENSE CONTINUOUS MICROTEXT GRID (Exact newspaper/video layout)
+      const fontSize = 4.8; 
+      const lineHeight = 6.2; // Tight, clean line spacing
+      ctx.font = `600 ${fontSize}px sans-serif`;
+
       let langIdx = 0;
 
-      // Font for measuring
-      ctx.font = "600 6.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-
-      for (let y = 8; y < canvas.height - 6; y += rowHeight) {
+      for (let y = 6; y < canvas.height - 4; y += lineHeight) {
         let x = 4;
-        while (x < canvas.width - 20) {
+        while (x < canvas.width - 15) {
           const item = languages[langIdx % languages.length];
           langIdx++;
 
-          const wordWidth = ctx.measureText(item.text).width;
-          const wordSpacing = 7; // Gap between words so they NEVER collide
-
-          // Sample center pixel of this word area
-          const sampleX = Math.min(canvas.width - 1, Math.floor(x + wordWidth / 2));
+          const textWidth = ctx.measureText(item.text).width;
+          const sampleX = Math.min(canvas.width - 1, Math.floor(x + textWidth / 2));
           const sampleY = Math.min(canvas.height - 1, Math.floor(y));
           const pixelIndex = (sampleY * canvas.width + sampleX) * 4;
 
@@ -289,7 +285,7 @@
             speedOffset: 0.75 + Math.random() * 0.5
           });
 
-          x += (wordWidth + wordSpacing);
+          x += textWidth + 3.8; // Small continuous word gap
         }
       }
 
@@ -361,7 +357,7 @@
     window.addEventListener("mouseleave", removePointer);
 
     function render(currentTime) {
-      ctx.fillStyle = "#070504";
+      ctx.fillStyle = "#050302";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       if (isRunning) {
@@ -439,7 +435,7 @@
         }
       }
 
-      // Smooth Cubic Easing for Camera
+      // Smooth Camera Easing
       const easeSpeed = 0.038;
       cam.x += (targetCam.x - cam.x) * easeSpeed;
       cam.y += (targetCam.y - cam.y) * easeSpeed;
@@ -450,10 +446,8 @@
       ctx.scale(cam.scale, cam.scale);
       ctx.translate(-cam.x, -cam.y);
 
-      // Render Words (Sharp, Crisp, No Collisions)
+      // Render Words (Microtext Matrix)
       particles.forEach((p) => {
-        if (p.brightness < 12) return;
-
         let curX, curY, alpha, fontSize;
 
         if (animProgress <= 1.0) {
@@ -461,30 +455,33 @@
           const clamped = Math.min(1.0, factor);
           curX = p.startX + (p.targetX - p.startX) * clamped;
           curY = p.startY + (p.targetY - p.startY) * clamped;
-          alpha = clamped * 0.92;
-          fontSize = 10 - clamped * 3.5;
+          alpha = clamped * 0.9;
+          fontSize = 8.5 - clamped * 3.7;
         } else {
           curX = p.targetX;
           curY = p.targetY;
-          alpha = Math.min(1.0, (p.brightness / 255) * 1.2);
-          fontSize = 6.5;
+          
+          // KEY FIX: Dark pixels have low opacity (0.15), bright pixels have full opacity (1.0).
+          // Nothing is deleted, so the entire face, hair, and outlines are crystal clear!
+          alpha = 0.15 + (p.brightness / 255) * 0.85;
+          fontSize = 4.8;
         }
 
         let isGlow = false;
         if (touchPoint.active) {
           const dist = Math.hypot(curX - touchPoint.x, curY - touchPoint.y);
-          if (dist < 38) {
+          if (dist < 36) {
             isGlow = true;
             alpha = 1.0;
           }
         }
 
-        ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+        ctx.font = `600 ${fontSize}px sans-serif`;
         ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha})`;
 
-        if (isGlow || p.brightness > 185) {
+        if (isGlow || p.brightness > 190) {
           ctx.shadowColor = `rgba(${p.r}, ${p.g}, ${p.b}, 0.85)`;
-          ctx.shadowBlur = isGlow ? 12 : 4;
+          ctx.shadowBlur = isGlow ? 10 : 3;
         } else {
           ctx.shadowBlur = 0;
         }
@@ -502,7 +499,7 @@
 
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 215, 180, ${d.alpha * 0.55})`;
+        ctx.fillStyle = `rgba(255, 215, 180, ${d.alpha * 0.5})`;
         ctx.shadowColor = "rgba(255, 200, 140, 0.8)";
         ctx.shadowBlur = 4;
         ctx.fill();
@@ -518,15 +515,15 @@
         ctx.beginPath();
         ctx.arc(touchPoint.x, touchPoint.y, touchPoint.radius + pulseOffset, 0, Math.PI * 2);
         ctx.strokeStyle = "rgba(255, 235, 215, 0.88)";
-        ctx.lineWidth = 1.5 / cam.scale;
+        ctx.lineWidth = 1.4 / cam.scale;
         ctx.shadowColor = "rgba(255, 200, 150, 0.9)";
         ctx.shadowBlur = 10;
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(touchPoint.x, touchPoint.y, touchPoint.radius + pulseOffset + 8, 0, Math.PI * 2);
+        ctx.arc(touchPoint.x, touchPoint.y, touchPoint.radius + pulseOffset + 7, 0, Math.PI * 2);
         ctx.strokeStyle = "rgba(255, 215, 180, 0.35)";
-        ctx.lineWidth = 0.9 / cam.scale;
+        ctx.lineWidth = 0.8 / cam.scale;
         ctx.stroke();
         ctx.restore();
       }
