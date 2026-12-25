@@ -10,26 +10,15 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{
-  width:100%;height:100%;overflow:hidden;
-  background:#0e0905;
-  font-family:Georgia,serif;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:#0e0905;
 }
 canvas{
-  display:block;width:100%;height:100%;
-}
-#photoInput{
-  position:fixed;bottom:18px;left:50%;
-  transform:translateX(-50%);
-  z-index:5;width:190px;
-  color:#ffe1b3;font-size:12px;
-  opacity:.65;
-}
-#hint{
-  position:fixed;bottom:55px;left:0;
-  width:100%;text-align:center;
-  color:#b98a5a;font-size:10px;
-  letter-spacing:2px;opacity:.6;
-  pointer-events:none;
+ display:block;
+ width:100%;
+ height:100%;
 }
 </style>
 </head>
@@ -37,251 +26,271 @@ canvas{
 <body>
 <canvas id="screen"></canvas>
 
-<div id="hint">CHOOSE A PHOTO TO MAKE IT YOURS ❤️</div>
-<input id="photoInput" type="file" accept="image/*">
-
 <script>
-const canvas = document.getElementById("screen");
-const ctx = canvas.getContext("2d");
-const input = document.getElementById("photoInput");
+const canvas=document.getElementById("screen");
+const ctx=canvas.getContext("2d");
 
 let W,H,DPR;
-let photo = new Image();
-let photoLoaded = false;
-let particles = [];
-let startTime = performance.now();
+let photo=new Image();
+let photoLoaded=false;
+let particles=[];
+let startTime=performance.now();
 
-const words = [
+const words=[
  "I love you","Te amo","Je t'aime","Ich liebe dich",
  "Ti amo","愛してる","사랑해","Я тебя люблю",
- "मैं तुमसे प्यार करता हूँ","मैं तुमसे प्यार करती हूँ",
- "Habibi","Mon amour","Forever yours",
- "You are my world","Mi amor","사랑해요",
- "I choose you","My Puchku"," हमेशा तुम्हारा",
- "Люблю тебя","Saranghae","Love forever"
+ "मैं तुमसे प्यार करता हूँ","Habibi",
+ "Mon amour","Forever yours","My Puchku",
+ "You are my world","Mi amor","Saranghae",
+ "I choose you","Love forever","Siempre tuyo",
+ "Люблю тебя","मेरा प्यार","Tum meri duniya ho"
 ];
 
-function resize(){
-  DPR = Math.min(window.devicePixelRatio || 1,2);
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = W*DPR;
-  canvas.height = H*DPR;
-  ctx.setTransform(DPR,0,0,DPR,0,0);
-  makeParticles();
+function random(a,b){
+ return Math.random()*(b-a)+a;
 }
-window.addEventListener("resize",resize);
-
-function random(min,max){
-  return Math.random()*(max-min)+min;
-}
-
-function makeParticles(){
-  particles=[];
-  const cols=22, rows=34;
-  const cx=W/2, cy=H*.49;
-  const portraitW=Math.min(W*.72,340);
-  const portraitH=Math.min(H*.55,440);
-
-  let pixels=null;
-  let iw=0,ih=0;
-
-  if(photoLoaded){
-    const off=document.createElement("canvas");
-    const octx=off.getContext("2d");
-    off.width=cols;
-    off.height=rows;
-    octx.drawImage(photo,0,0,cols,rows);
-    pixels=octx.getImageData(0,0,cols,rows).data;
-    iw=cols; ih=rows;
-  }
-
-  for(let y=0;y<rows;y++){
-    for(let x=0;x<cols;x++){
-      let brightness=0;
-      if(pixels){
-        const i=(y*iw+x)*4;
-        brightness=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
-      }
-
-      // Face/photo area; brighter areas create more particles.
-      let visible = pixels ? brightness<220 : (
-        Math.pow((x-cols/2)/(cols*.43),2) +
-        Math.pow((y-rows*.48)/(rows*.49),2) < 1
-      );
-
-      if(!visible) continue;
-
-      const tx=cx+(x/(cols-1)-.5)*portraitW;
-      const ty=cy+(y/(rows-1)-.5)*portraitH;
-
-      particles.push({
-        sx:random(0,W),
-        sy:random(0,H),
-        tx,ty,
-        word:words[Math.floor(random(0,words.length))],
-        size:random(7,11),
-        delay:random(0,1),
-        alpha:random(.45,.95),
-        glow:random(2,9)
-      });
-    }
-  }
-}
-
-input.addEventListener("change",e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  const url=URL.createObjectURL(file);
-  photo.onload=()=>{
-    photoLoaded=true;
-    makeParticles();
-    URL.revokeObjectURL(url);
-    document.getElementById("hint").textContent="MADE WITH LOVE ❤️";
-  };
-  photo.src=url;
-});
 
 function ease(t){
-  t=Math.max(0,Math.min(1,t));
-  return t*t*(3-2*t);
+ t=Math.max(0,Math.min(1,t));
+ return t*t*(3-2*t);
+}
+
+function resize(){
+ DPR=Math.min(window.devicePixelRatio||1,2);
+ W=window.innerWidth;
+ H=window.innerHeight;
+
+ canvas.width=W*DPR;
+ canvas.height=H*DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+
+ if(photoLoaded) makeParticles();
+}
+
+window.addEventListener("resize",resize);
+
+function makeParticles(){
+ particles=[];
+
+ const cols=65;
+ const rows=85;
+
+ const off=document.createElement("canvas");
+ const octx=off.getContext("2d");
+
+ off.width=cols;
+ off.height=rows;
+
+ // Crop photo to portrait ratio
+ const scale=Math.max(cols/photo.width,rows/photo.height);
+ const sw=cols/scale;
+ const sh=rows/scale;
+ const sx=(photo.width-sw)/2;
+ const sy=(photo.height-sh)/2;
+
+ octx.drawImage(
+  photo,sx,sy,sw,sh,
+  0,0,cols,rows
+ );
+
+ const pixels=octx.getImageData(
+  0,0,cols,rows
+ ).data;
+
+ const portraitW=Math.min(W*.84,390);
+ const portraitH=Math.min(H*.64,540);
+
+ const cx=W/2;
+ const cy=H*.47;
+
+ for(let y=0;y<rows;y++){
+  for(let x=0;x<cols;x++){
+
+   const i=(y*cols+x)*4;
+   const r=pixels[i];
+   const g=pixels[i+1];
+   const b=pixels[i+2];
+
+   const brightness=(r+g+b)/3;
+   const detail=Math.abs(brightness-125);
+
+   if(pixels[i+3]<80) continue;
+   if(detail<8 && Math.random()<.25) continue;
+
+   particles.push({
+    sx:random(0,W),
+    sy:random(0,H),
+
+    tx:cx+(x/(cols-1)-.5)*portraitW,
+    ty:cy+(y/(rows-1)-.5)*portraitH,
+
+    word:words[Math.floor(random(0,words.length))],
+    size:random(5,8),
+    alpha:.35+(detail/130)*.65,
+    glow:random(2,7)
+   });
+  }
+ }
 }
 
 function drawBackground(){
-  const g=ctx.createRadialGradient(
-    W/2,H/2,10,W/2,H/2,Math.max(W,H)*.75
-  );
-  g.addColorStop(0,"#28170d");
-  g.addColorStop(.55,"#160d08");
-  g.addColorStop(1,"#090604");
-  ctx.fillStyle=g;
-  ctx.fillRect(0,0,W,H);
+ const bg=ctx.createRadialGradient(
+  W/2,H/2,5,
+  W/2,H/2,Math.max(W,H)*.8
+ );
 
-  // Soft floating golden dust
-  for(let i=0;i<38;i++){
-    const x=(i*97+performance.now()*.008)%W;
-    const y=(i*173+Math.sin(performance.now()*.0005+i)*35)%H;
-    ctx.fillStyle="rgba(255,190,110,.35)";
-    ctx.beginPath();
-    ctx.arc(x,y,1.1,0,Math.PI*2);
-    ctx.fill();
-  }
+ bg.addColorStop(0,"#28170d");
+ bg.addColorStop(.55,"#160d08");
+ bg.addColorStop(1,"#090604");
+
+ ctx.fillStyle=bg;
+ ctx.fillRect(0,0,W,H);
+
+ for(let i=0;i<45;i++){
+  const t=performance.now()*.0003;
+  const x=(i*97+t*30)%W;
+  const y=(i*173+Math.sin(t+i)*30)%H;
+
+  ctx.fillStyle="rgba(255,190,110,.35)";
+  ctx.beginPath();
+  ctx.arc(x,y,1,0,Math.PI*2);
+  ctx.fill();
+ }
 }
 
 function drawCentered(text,y,size,alpha){
-  ctx.save();
-  ctx.globalAlpha=alpha;
-  ctx.textAlign="center";
-  ctx.textBaseline="middle";
-  ctx.font=`italic ${size}px Georgia`;
-  ctx.shadowColor="#f3a958";
-  ctx.shadowBlur=18;
-  ctx.fillStyle="#ffe1b3";
-  ctx.fillText(text,W/2,y);
-  ctx.restore();
+ ctx.save();
+ ctx.globalAlpha=alpha;
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.font=`italic ${size}px Georgia`;
+ ctx.fillStyle="#ffe1b3";
+ ctx.shadowColor="#f3a958";
+ ctx.shadowBlur=18;
+ ctx.fillText(text,W/2,y);
+ ctx.restore();
 }
 
-function drawWordWall(progress){
-  ctx.save();
-  ctx.textAlign="center";
-  ctx.textBaseline="middle";
+function drawWordWall(){
+ ctx.save();
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
 
-  const gapX=Math.max(85,W/4.2);
-  const gapY=37;
-  let index=0;
+ const gapX=105;
+ const gapY=38;
+ let index=0;
 
-  for(let y=0;y<H+gapY;y+=gapY){
-    for(let x=-gapX;x<W+gapX;x+=gapX){
-      const word=words[index%words.length];
-      const offset=(Math.floor(y/gapY)%2)*gapX*.5;
-      const px=x+offset;
-      const py=y;
+ for(let y=0;y<H+gapY;y+=gapY){
+  for(let x=-gapX;x<W+gapX;x+=gapX){
+   const word=words[index%words.length];
+   const offset=(Math.floor(y/gapY)%2)*gapX*.5;
 
-      ctx.globalAlpha=.25+Math.sin(index*2+performance.now()*.001)*.12;
-      ctx.fillStyle="#f3b978";
-      ctx.font=`italic ${random(11,15)}px Georgia`;
-      ctx.fillText(word,px,py);
-      index++;
-    }
+   ctx.globalAlpha=.35+
+    Math.sin(index*2+performance.now()*.001)*.12;
+
+   ctx.fillStyle="#f3b978";
+   ctx.font="italic 13px Georgia";
+   ctx.fillText(word,x+offset,y);
+   index++;
   }
-  ctx.restore();
+ }
+ ctx.restore();
 }
 
 function drawParticles(progress,zoom){
-  const assemble=ease(progress);
+ const assemble=ease(progress);
+
+ ctx.save();
+ ctx.translate(W/2,H*.47);
+ ctx.scale(zoom,zoom);
+ ctx.translate(-W/2,-H*.47);
+
+ for(const p of particles){
+  const x=p.sx+(p.tx-p.sx)*assemble;
+  const y=p.sy+(p.ty-p.sy)*assemble;
+
   ctx.save();
-
-  // Camera zoom around the portrait.
-  ctx.translate(W/2,H*.49);
-  ctx.scale(zoom,zoom);
-  ctx.translate(-W/2,-H*.49);
-
-  for(const p of particles){
-    const x=p.sx+(p.tx-p.sx)*assemble;
-    const y=p.sy+(p.ty-p.sy)*assemble;
-
-    ctx.save();
-    ctx.globalAlpha=p.alpha*(.35+.65*assemble);
-    ctx.textAlign="center";
-    ctx.textBaseline="middle";
-    ctx.font=`${p.size}px Georgia`;
-    ctx.shadowColor="#f3a958";
-    ctx.shadowBlur=p.glow;
-    ctx.fillStyle="#ffe1b3";
-    ctx.fillText(p.word,x,y);
-    ctx.restore();
-  }
-
+  ctx.globalAlpha=p.alpha*(.2+.8*assemble);
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.font=`${p.size}px Georgia`;
+  ctx.fillStyle="#ffe1b3";
+  ctx.shadowColor="#f3a958";
+  ctx.shadowBlur=p.glow;
+  ctx.fillText(p.word,x,y);
   ctx.restore();
+ }
+
+ ctx.restore();
 }
 
 function frame(now){
-  const elapsed=((now-startTime)/1000)%15.2;
-  drawBackground();
+ const elapsed=((now-startTime)/1000)%15.2;
 
-  // Opening message
-  if(elapsed<2.8){
-    const a=elapsed<.5?elapsed/.5:
-      elapsed>2.2?(2.8-elapsed)/.6:1;
-    drawCentered("Before 2026 ends...",H*.43,25,a);
-    drawCentered("He sent me this ❤️",H*.51,19,a*.85);
-  }
+ drawBackground();
 
-  // Wall of love
-  if(elapsed>=2.8 && elapsed<6.3){
-    const a=ease((elapsed-2.8)/.8);
-    drawWordWall(a);
-    drawCentered("one love, every language",H*.88,15,a);
-  }
+ // Opening
+ if(elapsed<2.8){
+  const a=elapsed<.5?elapsed/.5:
+   elapsed>2.2?(2.8-elapsed)/.6:1;
 
-  // Words gather into portrait
-  if(elapsed>=5.5 && elapsed<10.5){
-    const p=ease((elapsed-5.5)/3.5);
-    const zoom=1+Math.sin(p*Math.PI)*.12;
-    drawParticles(p,zoom);
-  }
+  drawCentered("Before 2026 ends...",H*.43,25,a);
+  drawCentered("He sent me this ❤️",H*.51,19,a);
+ }
 
-  // Close-up moment
-  if(elapsed>=10.5 && elapsed<12.1){
-    const zoom=1.32;
-    drawParticles(1,zoom);
-    drawCentered("until it became you",H*.88,19,
-      1-ease((elapsed-11.5)/.6));
-  }
+ // Word wall
+ if(elapsed>=2.8 && elapsed<6.3){
+  drawWordWall();
 
-  // Camera pulls out to reveal full portrait
-  if(elapsed>=12.1){
-    const p=ease((elapsed-12.1)/2.8);
-    const zoom=1.32-(.32*p);
-    drawParticles(1,zoom);
-    const a=ease((elapsed-13.2)/.7);
-    drawCentered("My Puchku ❤️",H*.91,23,a);
-  }
+  drawCentered(
+   "one love, every language",
+   H*.89,15,1
+  );
+ }
 
-  requestAnimationFrame(frame);
+ // Words assembling into portrait
+ if(elapsed>=5.5 && elapsed<10.5){
+  const p=ease((elapsed-5.5)/3.5);
+  const zoom=1+Math.sin(p*Math.PI)*.12;
+
+  drawParticles(p,zoom);
+ }
+
+ // Close up
+ if(elapsed>=10.5 && elapsed<12.1){
+  drawParticles(1,1.32);
+
+  const a=1-ease((elapsed-11.5)/.6);
+  drawCentered("until it became you",H*.89,19,a);
+ }
+
+ // Pull out
+ if(elapsed>=12.1){
+  const p=ease((elapsed-12.1)/2.8);
+  const zoom=1.32-.32*p;
+
+  drawParticles(1,zoom);
+
+  const a=ease((elapsed-13.2)/.7);
+  drawCentered("My Puchku ❤️",H*.91,23,a);
+ }
+
+ requestAnimationFrame(frame);
 }
 
+// Automatically load photo.jpg
+photo.onload=()=>{
+ photoLoaded=true;
+ makeParticles();
+};
+
+photo.onerror=()=>{
+ console.error("photo.jpg not found. Check the file name and location.");
+};
+
 resize();
+photo.src="./photo.jpg";
+
 requestAnimationFrame(frame);
 </script>
 </body>
