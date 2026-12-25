@@ -126,7 +126,7 @@ body {
   if (!ctx) return;
 
   // The requested story duration from the original brief.
-  const LOOP_MS = 15200;
+  const LOOP_MS = 6667;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const phrases = [
@@ -163,6 +163,7 @@ body {
   let photoReady = false;
   let lastSampleWidth = 0;
   let lastSampleHeight = 0;
+  let portraitParticles = [];
 
   // Portrait text is rasterized once after photo.jpg loads, then drawn as one
   // texture each frame so the animation remains light on mobile devices.
@@ -244,57 +245,59 @@ body {
 
   function buildPortraitSamples() {
     if (!photoReady || !width || !height || !portraitCtx) return;
-    const textureWidth = Math.max(420, Math.min(720, Math.round(width * 1.7)));
+
+    const textureWidth = Math.max(900, Math.min(1500, Math.round(width * 2.5)));
     const textureHeight = Math.round(textureWidth * height / width);
     portraitTexture.width = textureWidth;
     portraitTexture.height = textureHeight;
 
+    const sample = document.createElement('canvas');
+    sample.width = textureWidth;
+    sample.height = textureHeight;
+    const sampleCtx = sample.getContext('2d', { willReadFrequently: true });
     const crop = coverRect(photo, textureWidth, textureHeight);
-    portraitCtx.clearRect(0, 0, textureWidth, textureHeight);
-    portraitCtx.filter = 'grayscale(1) sepia(.9) contrast(1.2) brightness(.78)';
-    portraitCtx.drawImage(photo, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, textureWidth, textureHeight);
-    portraitCtx.filter = 'none';
+    sampleCtx.filter = 'grayscale(1) sepia(.78) contrast(1.42) brightness(.88)';
+    sampleCtx.drawImage(photo, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, textureWidth, textureHeight);
+    sampleCtx.filter = 'none';
 
     try {
-      const pixels = portraitCtx.getImageData(0, 0, textureWidth, textureHeight).data;
-      const cols = 36;
+      const pixels = sampleCtx.getImageData(0, 0, textureWidth, textureHeight).data;
+      const cols = 48;
       const rows = Math.round(cols * textureHeight / textureWidth);
       const cellW = textureWidth / cols;
       const cellH = textureHeight / rows;
+      const words = phrases.map(p => p[1]).filter(Boolean);
+      let cursor = 0;
+      portraitParticles = [];
 
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
-          const sx = Math.min(textureWidth - 1, Math.floor((col + .5) * cellW));
-          const sy = Math.min(textureHeight - 1, Math.floor((row + .5) * cellH));
-          const p = (sy * textureWidth + sx) * 4;
-          const lum = (pixels[p] * .299 + pixels[p + 1] * .587 + pixels[p + 2] * .114) / 255;
-          const phrase = phrases[(row * 13 + col * 17) % phrases.length][1];
-          portraitCtx.save();
-          portraitCtx.beginPath();
-          portraitCtx.rect(col * cellW, row * cellH, cellW + .5, cellH + .5);
-          portraitCtx.clip();
-          portraitCtx.font = `${Math.max(5, cellW * .43)}px Georgia, 'Times New Roman', serif`;
-          portraitCtx.textAlign = 'left';
-          portraitCtx.textBaseline = 'middle';
-          portraitCtx.fillStyle = `rgba(255, ${Math.round(175 + lum * 52)}, ${Math.round(108 + lum * 48)}, ${.18 + lum * .56})`;
-          portraitCtx.fillText(phrase, col * cellW - ((row * 3) % 8), row * cellH + cellH * .5);
-          portraitCtx.restore();
+          const px = Math.min(textureWidth - 1, Math.floor((col + .5) * cellW));
+          const py = Math.min(textureHeight - 1, Math.floor((row + .5) * cellH));
+          const at = (py * textureWidth + px) * 4;
+          const lum = (pixels[at] * .299 + pixels[at + 1] * .587 + pixels[at + 2] * .114) / 255;
+          const word = words[cursor++ % words.length];
+          const density = 1 - lum;
+          const tx = col * cellW + cellW * .5;
+          const ty = row * cellH + cellH * .52;
+          const spread = 1.15 + density * .35;
+          portraitParticles.push({
+            word,
+            sx: textureWidth * .5 + (rand() - .5) * textureWidth * spread,
+            sy: textureHeight * .43 + (rand() - .5) * textureHeight * spread,
+            tx, ty,
+            delay: rand() * .18,
+            size: Math.max(5.2, cellH * .78),
+            alpha: .18 + density * .78,
+            warm: Math.round(105 + lum * 70),
+            italic: (row + col) % 9 === 0
+          });
         }
       }
-
-      const warmVeil = portraitCtx.createLinearGradient(0, 0, textureWidth, textureHeight);
-      warmVeil.addColorStop(0, 'rgba(255, 213, 166, .07)');
-      warmVeil.addColorStop(.6, 'rgba(226, 158, 93, .025)');
-      warmVeil.addColorStop(1, 'rgba(18, 9, 4, .16)');
-      portraitCtx.fillStyle = warmVeil;
-      portraitCtx.fillRect(0, 0, textureWidth, textureHeight);
-      portraitCtx.fillStyle = 'rgba(255, 224, 186, .09)';
-      for (let y = 0; y < textureHeight; y += 5) portraitCtx.fillRect(0, y, textureWidth, .55);
-
       lastSampleWidth = width;
       lastSampleHeight = height;
     } catch (_) {
-      // Cross-origin or unsupported image data still leaves the sepia photo visible.
+      portraitParticles = [];
       lastSampleWidth = width;
       lastSampleHeight = height;
     }
@@ -326,14 +329,14 @@ body {
   }
 
   function drawHeader(t) {
-    const intro = t < 3100;
-    const final = t > 11100;
+    const intro = t < 1750;
+    const final = t > 5550;
     const label = intro ? 'before 2026 ends,\nhe sent me this' : final ? 'until it became you' : 'one love, every language';
     const alpha = intro
-      ? Math.min(1, t / 520) * (t > 2750 ? 1 - ease((t - 2750) / 600) : 1)
+      ? Math.min(1, t / 520) * (t > 1450 ? 1 - ease((t - 1450) / 400) : 1)
       : final
-        ? ease((t - 10800) / 850)
-        : ease((t - 2450) / 900) * (1 - ease((t - 10300) / 750));
+        ? ease((t - 5550) / 650)
+        : ease((t - 1650) / 700) * (1 - ease((t - 5250) / 500));
 
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -366,11 +369,11 @@ body {
   }
 
   function drawCenterTitle(t) {
-    const appear = ease(t / 600);
-    const disappear = 1 - ease((t - 3600) / 1800);
+    const appear = ease(t / 260);
+    const disappear = 1 - ease((t - 1550) / 550);
     const alpha = appear * disappear;
     if (alpha <= .005) return;
-    const shrink = ease((t - 2200) / 2500);
+    const shrink = ease((t - 950) / 950);
     const size = lerp(width * .135, width * .082, shrink);
     const pulse = 1 + Math.sin(t * .004) * .014;
     ctx.save();
@@ -454,22 +457,40 @@ body {
   function drawPortrait(t, alpha) {
     if (alpha <= .001) return;
     if (!photoReady || !photo) {
-      // Visual fallback while photo.jpg has not yet been supplied.
-      drawLargeLanguageWall(t, alpha * .85);
+      drawLargeLanguageWall(t, alpha);
       return;
     }
     if (lastSampleWidth !== width || lastSampleHeight !== height) buildPortraitSamples();
 
+    const assemble = ease((t - 3950) / 2050);
+    const cameraPull = ease((t - 3750) / 2750);
+    const cameraScale = lerp(2.85, 1.0, cameraPull);
+    const focusX = width * .5;
+    const focusY = height * .44;
+
     ctx.save();
     ctx.globalAlpha = alpha;
-    if (portraitTexture.width && portraitTexture.height) {
-      ctx.drawImage(portraitTexture, 0, 0, width, height);
-    } else {
-      const crop = coverRect(photo, width, height);
-      ctx.filter = 'grayscale(1) sepia(.9) contrast(1.2) brightness(.78)';
-      ctx.drawImage(photo, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, width, height);
-      ctx.filter = 'none';
-    }
+    ctx.translate(focusX, focusY);
+    ctx.scale(cameraScale, cameraScale);
+    ctx.translate(-focusX, -focusY);
+
+    const tw = portraitTexture.width || Math.round(width * 2.5);
+    const th = portraitTexture.height || Math.round(tw * height / width);
+    const sx = width / tw;
+    const sy = height / th;
+    portraitParticles.forEach((p) => {
+      const local = ease((assemble - p.delay) / (1 - p.delay));
+      const x = lerp(p.sx, p.tx, local) * sx;
+      const y = lerp(p.sy, p.ty, local) * sy;
+      const fontSize = Math.max(2.5, p.size * sx * lerp(1.25, 1, assemble));
+      ctx.font = `${p.italic ? 'italic ' : ''}${fontSize}px Georgia, 'Times New Roman', serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = `rgba(255, ${Math.round(174 + (255 - p.warm) * .18)}, ${p.warm}, ${p.alpha * (.45 + .55 * local)})`;
+      ctx.shadowColor = 'rgba(243, 169, 88, .22)';
+      ctx.shadowBlur = local < .85 ? 1.4 : .25;
+      ctx.fillText(p.word, x, y, Math.max(12, (tw / 48) * sx * 1.65));
+    });
     ctx.restore();
   }
 
@@ -491,19 +512,19 @@ body {
     drawBackground(t);
 
     // Words build from a few phrases into a full-screen wall.
-    const cloudIn = ease((t - 900) / 2200);
-    const wallIn = ease((t - 3300) / 2700);
-    const portraitIn = ease((t - 8100) / 3200);
-    const portraitHold = t > 11100 ? 1 : portraitIn;
-    const cloudFade = 1 - ease((t - 7200) / 1900);
+    const cloudIn = ease((t - 850) / 850);
+    const wallIn = ease((t - 1750) / 1400);
+    const portraitIn = ease((t - 3900) / 1750);
+    const portraitHold = t > 5550 ? 1 : portraitIn;
+    const cloudFade = 1 - ease((t - 3000) / 1200);
 
     drawSoftWordCloud(t, Math.max(cloudIn * cloudFade, .02));
-    drawLargeLanguageWall(t, wallIn * (1 - ease((t - 8000) / 1300)));
+    drawLargeLanguageWall(t, wallIn * (1 - ease((t - 3650) / 650)));
     drawPortrait(t, portraitHold);
     drawCenterTitle(t);
     drawHeader(t);
     drawFooter();
-    drawScanLines(t, .25 + portraitHold * .75);
+    drawScanLines(t, .12 + portraitHold * .26);
 
     rafId = window.requestAnimationFrame(render);
   }
