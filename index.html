@@ -1,85 +1,64 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100805"><title>I Love You</title>
-<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100805}body{display:grid;place-items:center}canvas{width:min(100vw,56.25vh);height:min(100vh,177.7778vw);display:block;background:#100805}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090604"><title>I Love You</title>
+<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090604}body{display:grid;place-items:center}canvas{width:min(100vw,56.25vh);height:min(100vh,177.7778vw);display:block;background:#090604}</style></head>
 <body><canvas id="stage" width="720" height="1280"></canvas><script>
 (()=>{'use strict';
 const c=document.getElementById('stage'),g=c.getContext('2d'),W=720,H=1280,D=6535;
-const words=['I LOVE YOU','TE AMO','JE T’AIME','TI AMO','ICH LIEBE DICH','愛してる','我爱你','사랑해','MAHAL KITA','ANA UHEBBUK','EU TE AMO','Я ТЕБЯ ЛЮБЛЮ','SAYA CINTA KAMU','मैं तुमसे प्यार करता हूँ','دوست دارم','ผมรักคุณ','KOCHAM CIĘ','LUBIN KA'];
+const words=['I LOVE YOU','TE AMO','JE T’AIME','TI AMO','ICH LIEBE DICH','愛してる','我爱你','사랑해','MAHAL KITA','EU TE AMO','Я ТЕБЯ ЛЮБЛЮ','SAYA CINTA KAMU','मैं तुमसे प्यार करता हूँ','KOCHAM CIĘ','LUBIN KA'];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-let photo=new Image(),portrait=document.createElement('canvas'),ready=false,start=performance.now();
-portrait.width=W;portrait.height=H;const p=portrait.getContext('2d');
-function makeTextPortrait(){
- const src=document.createElement('canvas');src.width=720;src.height=1280;
- const s=src.getContext('2d');
- // Crop around the face and preserve a full portrait frame.
- s.drawImage(photo,245,80,650,1155,0,0,720,1280);
- const data=s.getImageData(0,0,720,1280).data;
- p.fillStyle='#120a06';p.fillRect(0,0,W,H);
- // The portrait is drawn ONLY with language phrases, never with the photo itself.
- for(let y=5;y<H;y+=10){
-  for(let x=-4;x<W;x+=43){
-   const sx=clamp(x+21,0,719),sy=clamp(y+4,0,1279),i=(sy*720+sx)*4;
+let photo=new Image(),art=document.createElement('canvas'),ready=false,start=performance.now();
+art.width=W;art.height=H;const a=art.getContext('2d');
+function buildPortrait(){
+ const src=document.createElement('canvas');src.width=W;src.height=H;const s=src.getContext('2d');
+ // The uploaded photograph is used only as a light/shadow map.
+ s.drawImage(photo,245,80,650,1155,0,0,W,H);
+ const data=s.getImageData(0,0,W,H).data;
+ a.fillStyle='#0b0604';a.fillRect(0,0,W,H);
+ for(let y=4;y<H;y+=8){
+  for(let x=-4;x<W;x+=31){
+   const sx=clamp(x+15,0,719),sy=clamp(y+3,0,1279),i=(sy*W+sx)*4;
    const lum=(.299*data[i]+.587*data[i+1]+.114*data[i+2])/255;
-   const n=Math.floor((y/10)*19+(x+4)/43),word=words[Math.abs(n*7+Math.floor(y/30))%words.length];
-   const light=clamp(.12+lum*.88);
-   const alpha=.28+light*.72;
-   const r=Math.round(130+lum*115),gg=Math.round(79+lum*139),b=Math.round(48+lum*157);
-   p.font=(8.5+lum*1.4)+'px Georgia';
-   p.textBaseline='middle';p.fillStyle='rgba('+r+','+gg+','+b+','+alpha+')';
-   p.fillText(word,x,y);
+   const n=Math.floor(y/8)*24+Math.floor((x+4)/31);
+   const phrase=words[Math.abs(n*13+Math.floor(y/24))%words.length];
+   const shade=clamp((lum-.06)*1.16);
+   const alpha=.35+shade*.65;
+   const r=Math.round(112+shade*137),gg=Math.round(72+shade*151),b=Math.round(45+shade*170);
+   a.font=(6.2+shade*.8)+'px Georgia';a.textBaseline='middle';
+   a.fillStyle='rgba('+r+','+gg+','+b+','+alpha+')';a.fillText(phrase,x,y);
   }
  }
- // Fine rows of text-like grain add the dense printed texture.
- p.globalCompositeOperation='screen';
- for(let y=0;y<H;y+=3){p.fillStyle='rgba(237,203,169,'+(.025+.018*Math.sin(y*.17))+')';p.fillRect(0,y,W,1)}
- p.globalCompositeOperation='source-over';ready=true;
+ // Fine horizontal texture makes the tiny phrases read as a continuous photographic surface.
+ a.globalCompositeOperation='screen';
+ for(let y=0;y<H;y+=2){a.fillStyle='rgba(239,210,181,.035)';a.fillRect(0,y,W,1)}
+ a.globalCompositeOperation='source-over';ready=true;
 }
-photo.onload=makeTextPortrait;photo.src='./photo.jpg';
-function background(){
- const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#24130c');gr.addColorStop(.58,'#130a06');gr.addColorStop(1,'#080403');g.fillStyle=gr;g.fillRect(0,0,W,H);
-}
+photo.onload=buildPortrait;photo.src='./photo.jpg';
+function bg(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1b100a');gr.addColorStop(1,'#080403');g.fillStyle=gr;g.fillRect(0,0,W,H)}
 function intro(){
- g.textAlign='center';g.shadowColor='#e9a96f';g.shadowBlur=17;g.fillStyle='#ead5c3';g.font='italic 31px Georgia';
- g.fillText('before 2026 ends,',360,535);g.fillText('he sent me this',360,578);
- g.font='bold 53px Georgia';g.fillStyle='#fff0df';g.fillText('I love you',360,690);g.shadowBlur=0;
-}
-function openingWords(t){
- g.save();g.textAlign='left';g.textBaseline='middle';
- const progress=ease((t-.75)/1.15);
- for(let row=0;row<100;row++){
-  const y=row*13-4;
-  for(let col=0;col<17;col++){
-   const x=col*48-18+(1-progress)*((col%2)*20);
-   const n=row*17+col,idx=Math.floor(rnd(n+Math.floor(t*12))*words.length);
-   g.font=(10+rnd(n+3)*4)+'px Georgia';
-   g.fillStyle='rgba(239,204,170,'+(.25+.65*progress)+')';
-   g.fillText(words[idx],x,y);
-  }
- }
- g.restore();
+ g.textAlign='center';g.shadowColor='#e4ad7b';g.shadowBlur=13;g.fillStyle='#ead7c6';g.font='italic 27px Georgia';
+ g.fillText('before 2026 ends,',360,535);g.fillText('he sent me this',360,575);
+ g.font='bold 49px Georgia';g.fillStyle='#fff0df';g.fillText('I love you',360,675);g.shadowBlur=0;
 }
 function render(now){
- const t=((now-start)%D)/1000;background();
- if(t<.95){intro()}
+ const t=((now-start)%D)/1000;bg();
+ if(t<.9){intro()}
  else if(ready){
-  // Start inside the moving wall of words, then physically pull the camera back
-  // until the complete face-shaped text portrait is revealed.
-  const pull=ease((t-.95)/3.75);
-  const zoom=3.35-(2.35*pull);
-  const driftX=(1-pull)*-95,driftY=(1-pull)*-180;
-  g.save();g.translate(360+driftX,640+driftY);g.scale(zoom,zoom);g.translate(-360,-640);
-  g.globalAlpha=ease((t-.85)/.45);g.drawImage(portrait,0,0);g.restore();
-  // Subtle moving word layer at the beginning blends into the text portrait.
-  if(t<2.1)openingWords(t);
-  if(t>4.2){
-   const a=ease((t-4.2)/.55);g.fillStyle='rgba(255,226,199,'+(.06*a)+')';g.fillRect(0,0,W,H);
+  const progress=ease((t-.9)/4.05);
+  const zoom=4.15-(3.15*progress);
+  // Begin on an extreme close-up of the tiny phrases, then pull out to reveal
+  // the entire photograph-shaped portrait made only from those phrases.
+  const focusX=360+(1-progress)*-28,focusY=620+(1-progress)*55;
+  g.save();g.translate(360,640);g.scale(zoom,zoom);g.translate(-focusX,-focusY);
+  g.globalAlpha=ease((t-.85)/.3);g.drawImage(art,0,0);g.restore();
+  if(t>3.5){
+   const alpha=ease((t-3.5)/.55);
+   g.textAlign='center';g.font='italic 19px Georgia';g.fillStyle='rgba(245,222,202,'+(.78*alpha)+')';g.fillText('one love, every language',360,66);
   }
-  if(t>4.7){g.textAlign='center';g.font='italic 23px Georgia';g.fillStyle='rgba(246,221,200,'+(.8*ease((t-4.7)/.5))+')';g.fillText('until it became you',360,92)}
  }else{
-  openingWords(t);
+  g.textAlign='center';g.fillStyle='#e7c7a8';g.font='12px Georgia';g.fillText('I LOVE YOU  •  TE AMO  •  JE T’AIME',360,640);
  }
- const v=g.createRadialGradient(360,640,300,360,640,1030);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.32)');g.fillStyle=v;g.fillRect(0,0,W,H);
+ const v=g.createRadialGradient(360,640,360,360,640,1050);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.3)');g.fillStyle=v;g.fillRect(0,0,W,H);
  requestAnimationFrame(render);
 }
 requestAnimationFrame(render);
