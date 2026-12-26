@@ -36,7 +36,7 @@ function makePortrait(){
  a.fillStyle='#080503';a.fillRect(0,0,W,H);
  // Extra-dense text pixels. Each row slightly overlaps the next so the
  // words visually weave together into one continuous photographic portrait.
- const cellW=19,cellH=5;
+ const cellW=25,cellH=8;
  let row=0;
  for(let y=2;y<H;y+=cellH,row++){
   const offset=(row%2)*9.5;
@@ -58,15 +58,14 @@ function makePortrait(){
    a.font='700 '+size.toFixed(1)+'px Arial,sans-serif';
    a.textAlign='left';a.textBaseline='middle';
    a.fillStyle='rgba('+rr+','+gg+','+bb+','+(0.34+visibility*.66).toFixed(3)+')';
-   a.shadowColor='rgba('+rr+','+gg+','+bb+',.22)';
-   a.shadowBlur=visibility>.68?1.25:0;
+   a.shadowBlur=0;
    // Slightly wider than one cell: adjacent words overlap instead of leaving gaps.
    a.fillText(word,x+offset,y,cellW+5);
   }
  }
  // A second, half-cell-shifted layer creates the layered/overprinted word texture.
  row=0;
- for(let y=4;y<H;y+=cellH*2,row++){
+ for(let y=4;y<H;y+=cellH*3,row++){
   const offset=(row%2)*9.5+9;
   let col=0;
   for(let x=-cellW;x<W+cellW;x+=cellW,col++){
@@ -80,7 +79,7 @@ function makePortrait(){
    a.font='600 4.7px Arial,sans-serif';
    a.textAlign='left';a.textBaseline='middle';
    a.fillStyle='rgba('+Math.round(pr*.72)+','+Math.round(pg*.72)+','+Math.round(pb*.72)+','+(0.16+visibility*.24).toFixed(3)+')';
-   a.fillText(tokens[idx],x+offset,y+1,cellW+4);
+   a.fillText(tokens[idx],x+offset,y+1,cellW+2);
   }
  }
  a.shadowBlur=0;
@@ -121,14 +120,11 @@ function drawWordWall(t){
    const px=x+((row%2)*stepX*.48);
    const warm=index%4;
    const focal=Math.abs(sx(px)-W/2)<W*.43 && Math.abs(sy(y)-H/2)<H*.43;
-   ctx.save();
    ctx.font=(warm===0?'700 ':'600 ')+(fontSize*zoom)+'px Georgia,serif';
    ctx.fillStyle=['#f4c47e','#d99b62','#f8dfb2','#b8794e'][warm];
    ctx.globalAlpha=.72+(index%3)*.08;
-   if(!focal)ctx.filter='blur(1.15px)';
-   ctx.shadowColor='#e8a75e';ctx.shadowBlur=focal?8:5;
-   ctx.fillText(word,sx(px),sy(y));
-   ctx.restore();index++;
+   ctx.shadowBlur=0;
+   ctx.fillText(word,sx(px),sy(y));index++;
   }
  }
  ctx.save();
@@ -169,6 +165,8 @@ function draw(now){
  const vignette=ctx.createRadialGradient(360,625,350,360,640,940);
  vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.28)');
  ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ // Limit work on mobile browsers while keeping the camera motion smooth.
+ if(!draw.last || now-draw.last>32){draw.last=now;}
  requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
