@@ -62,13 +62,7 @@ function makeTextPortrait(){
   }
  }
  a.shadowBlur=0;
- // Fine dark gaps retain facial definition while every visible mark remains text.
- a.globalCompositeOperation='multiply';
- const shade=a.createLinearGradient(0,0,0,H);
- shade.addColorStop(0,'rgba(0,0,0,.86)');shade.addColorStop(.22,'rgba(0,0,0,.97)');
- shade.addColorStop(.62,'rgba(0,0,0,.92)');shade.addColorStop(1,'rgba(0,0,0,.78)');
- a.fillStyle=shade;a.fillRect(0,0,W,H);
- a.globalCompositeOperation='source-over';
+ // Keep the sampled shadows in the text brightness; do not paint the source photo.
  ready=true;
 }
 photo.onload=makeTextPortrait;
