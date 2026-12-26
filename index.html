@@ -1,8 +1,7 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090604"><title>60 Languages, One Feeling ♡</title>
+<meta name="theme-color" content="#090604"><title>One Love, Every Language ♡</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090604;color:#f4e5d2;font-family:Georgia,serif}body{overflow-x:hidden}
 #intro{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse,#382419,#160e09 58%,#070504);transition:opacity 1s,visibility 1s;cursor:pointer}
@@ -10,73 +9,72 @@
 @keyframes pulse{to{filter:brightness(1.4);text-shadow:0 0 38px #e5b77d}}
 main{width:min(100%,560px);margin:auto;padding:18px 12px 28px;opacity:0;transition:opacity 1s}main.show{opacity:1}
 h1{text-align:center;font-size:clamp(19px,5vw,25px);font-weight:400;font-style:italic;color:#e7c9a7;margin:4px 0 12px}
-.stage{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#100a07;border:1px solid #5d402b;box-shadow:0 10px 35px #000}
-#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:0;filter:grayscale(1) contrast(1.13) brightness(.82);transition:opacity 2.8s}
-.stage.reveal #photo{opacity:.88}
-#words{position:absolute;inset:0;width:100%;height:100%}
-#veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#08050322,transparent 30%,transparent 70%,#08050355)}
+.stage{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#090604;border:1px solid #5d402b;box-shadow:0 10px 35px #000}
+#words{display:block;width:100%;height:100%}
 .info{text-align:center;font:10px Arial;letter-spacing:3px;color:#c7a17c;margin:14px 0 6px;min-height:14px}
 .caption{text-align:center;font-size:13px;line-height:1.7;color:#e7d4bf;margin:10px auto 14px}
 #music{position:fixed;right:12px;top:12px;z-index:7;border:1px solid #876344;background:#1c120c;color:#f4e5d2;border-radius:20px;padding:8px 12px;font:10px Arial;display:none}
 footer{text-align:center;font:10px Arial;letter-spacing:3px;color:#927455;margin-top:18px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
-<body>
+</style></head><body>
 <audio id="song" src="./music.mp3" loop preload="auto"></audio>
 <section id="intro"><div class="small">A LITTLE SURPRISE</div><div class="introLove">I love you</div><div class="small">IN 60 LANGUAGES</div><div class="tap">TAP TO BEGIN ♡</div></section>
 <button id="music">Ⅱ MUSIC</button>
 <main id="main"><h1>One feeling. Sixty languages.</h1>
-<div class="stage" id="stage"><img id="photo" src="./photo.jpg" alt="Portrait"><canvas id="words"></canvas><div id="veil"></div></div>
+<div class="stage"><canvas id="words" aria-label="Portrait formed entirely from multilingual love phrases"></canvas></div>
 <div class="info" id="language">ENGLISH · I LOVE YOU</div>
-<p class="caption">Different words, one meaning —<br>and every word leads back to you. ♡</p><footer>MADE WITH LOVE</footer></main>
+<p class="caption">Every little word comes together<br>to make one beautiful picture. ♡</p><footer>MADE WITH LOVE</footer></main>
 <script>
 (()=>{
 const phrases=[
-["I LOVE YOU","ENGLISH"],["TE AMO","SPANISH"],["JE T’AIME","FRENCH"],["ICH LIEBE DICH","GERMAN"],["TI AMO","ITALIAN"],["EU TE AMO","PORTUGUESE"],["Я ТЕБЯ ЛЮБЛЮ","RUSSIAN"],["愛してる","JAPANESE"],["사랑해","KOREAN"],["我愛你","CHINESE"],["मैं तुमसे प्यार करता हूँ","HINDI"],["میں تم سے محبت کرتا ہوں","URDU"],["أحبك","ARABIC"],["SENI SEVIYORUM","TURKISH"],["Σ'ΑΓΑΠΩ","GREEK"],["IK HOU VAN JOU","DUTCH"],["JAG ÄLSKAR DIG","SWEDISH"],["KOCHAM CIĘ","POLISH"],["MILUJI TĚ","CZECH"],["TE IUBESC","ROMANIAN"],["SZERETLEK","HUNGARIAN"],["NAKUPENDA","SWAHILI"],["MAHAL KITA","FILIPINO"],["TÔI YÊU BẠN","VIETNAMESE"],["MINÄ RAKASTAN SINUA","FINNISH"],["JEG ELSKER DIG","DANISH"],["MAITE ZAITUT","BASQUE"],["AŠ TAVE MYLIU","LITHUANIAN"],["VOLIM TE","CROATIAN"],["TE QUIERO","SPANISH"]];
-const intro=document.querySelector('#intro'),main=document.querySelector('#main'),stage=document.querySelector('#stage'),photo=document.querySelector('#photo'),canvas=document.querySelector('#words'),ctx=canvas.getContext('2d'),label=document.querySelector('#language'),music=document.querySelector('#song'),btn=document.querySelector('#music');
-let w=0,h=0,t=0,active=false,start=0,raf=0,phase=0;
-function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);draw()}
-function draw(){
- if(!w||!h)return;ctx.clearRect(0,0,w,h);
- const elapsed=(performance.now()-start)/1000;
- const reveal=Math.max(0,Math.min(1,(elapsed-2.0)/3.4));
- const cols=Math.ceil(w/74),rows=Math.ceil(h/19);
- // Fine word-wall layer remains behind the larger animated ribbons.
- ctx.save();ctx.globalAlpha=phase===0?1:Math.max(.16,.68-reveal*.43);
- ctx.fillStyle='#d0a579';ctx.font='7px Georgia';
- for(let y=8;y<h;y+=15){for(let x=0;x<w+80;x+=74){const k=(Math.floor(y/15)*cols+Math.floor(x/74)+Math.floor(t/18))%phrases.length;ctx.fillText(phrases[k][0],x,y)}}
- ctx.restore();
- if(phase>0){
-  // Photo is a clear, stable base; the words travel in soft horizontal bands.
-  const bandH=34;
-  for(let band=-1;band<Math.ceil(h/bandH)+1;band++){
-   const y=band*bandH,offset=Math.sin(t*.035+band*.7)*28+Math.cos(t*.018+band)*13;
-   ctx.save();ctx.beginPath();ctx.rect(0,y,w,bandH);ctx.clip();
-   ctx.globalAlpha=.8;
-   for(let x=-120;x<w+160;x+=104){
-    const idx=(Math.abs(band*3+Math.floor(x/104)+Math.floor(t/15)))%phrases.length;
-    ctx.fillStyle=band%2?'#f0d3ae':'#d7ad7f';
-    ctx.font='bold 11px Georgia';
-    ctx.shadowColor='#100904';ctx.shadowBlur=3;
-    ctx.fillText(phrases[idx][0],x+offset,y+22);
-   }
-   ctx.restore();
-  }
-  // Subtle light sweep passes over the portrait like the reference video.
-  const sweep=((t*1.8)%(h+180))-90,g=ctx.createLinearGradient(0,sweep-55,0,sweep+55);
-  g.addColorStop(0,'rgba(238,196,145,0)');g.addColorStop(.5,'rgba(238,196,145,.12)');g.addColorStop(1,'rgba(238,196,145,0)');
-  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
- }
- if(phase===0){ctx.fillStyle='rgba(7,4,2,.18)';ctx.fillRect(0,0,w,h)}
- const p=phrases[Math.floor(t/72)%phrases.length];label.textContent=p[1]+' · '+p[0];
+["I LOVE YOU","ENGLISH"],["TE AMO","SPANISH"],["JE T’AIME","FRENCH"],["ICH LIEBE DICH","GERMAN"],["TI AMO","ITALIAN"],["EU TE AMO","PORTUGUESE"],["Я ТЕБЯ ЛЮБЛЮ","RUSSIAN"],["愛してる","JAPANESE"],["사랑해","KOREAN"],["我愛你","CHINESE"],["मैं तुमसे प्यार करता हूँ","HINDI"],["مجھ سے محبت کرو","URDU"],["أحبك","ARABIC"],["SENI SEVIYORUM","TURKISH"],["Σ'ΑΓΑΠΩ","GREEK"],["IK HOU VAN JOU","DUTCH"],["JAG ÄLSKAR DIG","SWEDISH"],["KOCHAM CIĘ","POLISH"],["MILUJI TĚ","CZECH"],["TE IUBESC","ROMANIAN"],["SZERETLEK","HUNGARIAN"],["NAKUPENDA","SWAHILI"],["MAHAL KITA","FILIPINO"],["TÔI YÊU BẠN","VIETNAMESE"],["MINÄ RAKASTAN SINUA","FINNISH"],["JEG ELSKER DIG","DANISH"],["MAITE ZAITUT","BASQUE"],["AŠ TAVE MYLIU","LITHUANIAN"],["VOLIM TE","CROATIAN"],["TE QUIERO","SPANISH"]];
+const intro=document.querySelector('#intro'),main=document.querySelector('#main'),canvas=document.querySelector('#words'),ctx=canvas.getContext('2d'),label=document.querySelector('#language'),music=document.querySelector('#song'),btn=document.querySelector('#music');
+const img=new Image();img.src='./photo.jpg';
+let W=0,H=0,D=1,t=0,active=false,start=0,raf=0,pixels=null,off=null,offctx=null;
+const cellW=43,cellH=9;
+function setup(){
+ const r=canvas.getBoundingClientRect();D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;
+ canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);
+ if(img.complete&&img.naturalWidth){off=document.createElement('canvas');off.width=Math.round(W);off.height=Math.round(H);offctx=off.getContext('2d',{willReadFrequently:true});
+ const s=Math.max(W/img.naturalWidth,H/img.naturalHeight),dw=img.naturalWidth*s,dh=img.naturalHeight*s;
+ offctx.fillStyle='#090604';offctx.fillRect(0,0,W,H);offctx.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);pixels=offctx.getImageData(0,0,W,H).data;}
+ draw();
 }
-function animate(){if(!active)return;t++;if(phase===0&&performance.now()-start>1900){phase=1;stage.classList.add('reveal')}
- if(phase===1&&performance.now()-start>5700)phase=2;draw();raf=requestAnimationFrame(animate)}
-function begin(){if(active)return;active=true;intro.classList.add('hide');main.classList.add('show');btn.style.display='block';start=performance.now();phase=0;resize();try{music.play();}catch(e){}animate()}
-intro.addEventListener('click',begin);
-btn.addEventListener('click',async()=>{if(music.paused){try{await music.play();btn.textContent='Ⅱ MUSIC'}catch(e){}}else{music.pause();btn.textContent='▶ MUSIC'}});
-photo.addEventListener('error',()=>{label.textContent='PLEASE KEEP photo.jpg IN THE REPOSITORY ROOT'});
-window.addEventListener('resize',resize,{passive:true});
-if('ResizeObserver'in window)new ResizeObserver(resize).observe(stage);
+function sample(x,y){const xx=Math.max(0,Math.min(W-1,Math.round(x))),yy=Math.max(0,Math.min(H-1,Math.round(y))),p=(yy*Math.round(W)+xx)*4;return pixels?[pixels[p],pixels[p+1],pixels[p+2]]:[130,90,60]}
+function draw(){
+ if(!W||!H)return;ctx.fillStyle='#090604';ctx.fillRect(0,0,W,H);
+ const elapsed=(performance.now()-start)/1000,progress=active?Math.max(0,Math.min(1,(elapsed-1.1)/3.7)):0;
+ const cols=Math.ceil(W/cellW)+2,rows=Math.ceil(H/cellH)+1;
+ let n=0;
+ for(let row=0;row<rows;row++){
+  const y=row*cellH+5;
+  const wave=Math.sin(t*.045+row*.34)* (progress>0?5:0);
+  const ribbon=Math.sin(t*.018+row*.16);
+  for(let col=-1;col<cols;col++){
+   const x=col*cellW+wave;
+   const [r,g,b]=sample(x+cellW/2,y);
+   const lum=.2126*r+.7152*g+.0722*b;
+   const phrase=phrases[(n+Math.floor(t/13))%phrases.length];
+   // Image brightness controls text weight and warm ink; no source photo is drawn on screen.
+   const brightness=Math.max(0,Math.min(1,(lum-10)/225));
+   const font=4.6+brightness*2.1;
+   const alpha=progress===0?.66:(.38+brightness*.62)*(.72+progress*.28);
+   const warmR=Math.round(112+brightness*125),warmG=Math.round(75+brightness*104),warmB=Math.round(48+brightness*78);
+   ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='rgb('+warmR+','+warmG+','+warmB+')';
+   ctx.font=(brightness>.62?'bold ':'')+font+'px Georgia,serif';
+   ctx.textBaseline='middle';ctx.fillText(phrase[0],x,y,cellW-2);ctx.restore();n++;
+  }
+ }
+ // Soft moving horizontal highlight makes the word mosaic feel alive without covering the face.
+ if(progress>.15){const sy=((t*1.55)%(H+100))-50,grad=ctx.createLinearGradient(0,sy-35,0,sy+35);
+ grad.addColorStop(0,'rgba(225,180,126,0)');grad.addColorStop(.5,'rgba(225,180,126,.10)');grad.addColorStop(1,'rgba(225,180,126,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);}
+ const p=phrases[Math.floor(t/68)%phrases.length];label.textContent=p[1]+' · '+p[0];
+}
+function animate(){if(!active)return;t++;draw();raf=requestAnimationFrame(animate)}
+function begin(){if(active)return;active=true;intro.classList.add('hide');main.classList.add('show');btn.style.display='block';start=performance.now();setup();try{music.play()}catch(e){}animate()}
+intro.addEventListener('click',begin);btn.addEventListener('click',async()=>{if(music.paused){try{await music.play();btn.textContent='Ⅱ MUSIC'}catch(e){}}else{music.pause();btn.textContent='▶ MUSIC'}});
+img.onload=()=>{if(W)setup()};img.onerror=()=>{label.textContent='photo.jpg NOT FOUND'};
+window.addEventListener('resize',()=>{if(active)setup()},{passive:true});
+if('ResizeObserver'in window)new ResizeObserver(()=>{if(active)setup()}).observe(document.querySelector('.stage'));
 })();
 </script></body></html>
