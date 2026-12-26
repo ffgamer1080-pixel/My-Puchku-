@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100904">
+<title>One Love Every Language ❤️</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #100904;
+  color: #ffe1b3;
+  font-family: Georgia, serif;
+  overflow-x: hidden;
+}
+
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at center, #38200f, #1b1009 55%, #0e0905);
+  transition: opacity 1.2s, visibility 1.2s;
+}
+
+#intro.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-title {
+  font-size: clamp(35px, 9vw, 65px);
+  line-height: 1.3;
+  letter-spacing: 3px;
+  color: #ffe1b3;
+  text-shadow: 0 0 15px #ffad55, 0 0 35px #b75d20;
+  animation: glow 3s infinite alternate;
+}
+
+.intro-title span {
+  display: block;
+  color: #f3a958;
+}
+
+.heart {
+  color: #ff6464;
+  display: inline-block;
+  animation: heartbeat 1.2s infinite;
+}
+
+#playBtn {
+  margin-top: 42px;
+  padding: 17px 38px;
+  border: 1px solid #f3a958;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #f3a958, #a94d17);
+  color: #1b0d05;
+  font-size: 17px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  cursor: pointer;
+  box-shadow: 0 0 25px #d77a2c88;
+}
+
+.tagline {
+  margin-top: 25px;
+  color: #d6b38e;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px #b75d20; }
+  to { text-shadow: 0 0 30px #ffad55, 0 0 55px #a94d17; }
+}
+
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+#main {
+  display: none;
+  min-height: 100vh;
+  padding: 25px 12px 40px;
+  text-align: center;
+  background: radial-gradient(ellipse at top, #2d190d, #100904 70%);
+}
+
+#main.show {
+  display: block;
+  animation: appear 1.5s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.main-title {
+  font-size: clamp(27px, 7vw, 43px);
+  color: #ffe1b3;
+  letter-spacing: 2px;
+  margin: 12px 0 8px;
+  text-shadow: 0 0 20px #d77a2c;
+}
+
+.main-subtitle {
+  color: #d6a875;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+
+.canvas-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+  border: 1px solid #a66a36;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #160c06;
+  box-shadow: 0 0 35px #a94d1733;
+}
+
+#portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+#loading {
+  padding: 60px 15px;
+  color: #d6b38e;
+  line-height: 1.8;
+}
+
+#pauseMusic {
+  position: fixed;
+  right: 14px;
+  top: 14px;
+  z-index: 5;
+  display: none;
+  border: 1px solid #c88a4d;
+  background: #241309;
+  color: #ffe1b3;
+  padding: 10px 14px;
+  border-radius: 25px;
+}
+
+#pauseMusic.visible {
+  display: block;
+}
+
+.footer {
+  color: #8e6a4c;
+  font-size: 11px;
+  margin-top: 28px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="./music.mp3" loop preload="auto"></audio>
+
+<section id="intro">
+  <h1 class="intro-title">
+    ONE LOVE
+    <span>EVERY LANGUAGE <i class="heart">♥</i></span>
+  </h1>
+
+  <button id="playBtn">▶ PLAY MUSIC</button>
+
+  <p class="tagline">One heart. One love. Forever.</p>
+</section>
+
+<button id="pauseMusic">Ⅱ PAUSE MUSIC</button>
+
+<main id="main">
+  <h1 class="main-title">ONE LOVE ❤️</h1>
+  <p class="main-subtitle">LOVE HAS NO LANGUAGE</p>
+
+  <div class="canvas-wrap">
+    <canvas id="portrait" width="700" height="850"></canvas>
+    <div id="loading">❤️<br>Loading your portrait...</div>
+  </div>
+
+  <p class="footer">MADE WITH LOVE ❤️ FOREVER</p>
+</main>
+
+<script>
+const intro = document.getElementById("intro");
+const main = document.getElementById("main");
+const playBtn = document.getElementById("playBtn");
+const music = document.getElementById("music");
+const pauseMusic = document.getElementById("pauseMusic");
+
+const canvas = document.getElementById("portrait");
+const ctx = canvas.getContext("2d");
+const loading = document.getElementById("loading");
+
+let image = new Image();
+let pixels = null;
+let started = false;
+
+let pointer = { x: -1000, y: -1000 };
+
+const words = [
+  "LOVE", "AMOR", "प्यार", "愛",
+  "AMORE", "AMOUR", "LIEBE", "❤️",
+  "LOVE", "प्यार", "FOREVER", "愛",
+  "AMOR", "LOVE"
+];
+
+/* LOAD PHOTO AUTOMATICALLY FROM GITHUB */
+image.onload = () => {
+  prepareImage();
+  loading.style.display = "none";
+  if (started) drawPortrait();
+};
+
+image.onerror = () => {
+  loading.innerHTML =
+    "Photo not found.<br>Please upload photo.jpg to your GitHub folder.";
+};
+
+image.src = "./photo.jpg";
+
+/* PLAY MUSIC AND START WEBSITE */
+playBtn.addEventListener("click", async () => {
+  try {
+    await music.play();
+  } catch (error) {
+    playBtn.textContent = "TAP TO PLAY MUSIC";
+    return;
+  }
+
+  intro.classList.add("hide");
+  main.classList.add("show");
+  pauseMusic.classList.add("visible");
+
+  if (!started) {
+    started = true;
+    startAnimation();
+  }
+});
+
+/* MUSIC CONTROL */
+pauseMusic.addEventListener("click", () => {
+  if (music.paused) {
+    music.play();
+    pauseMusic.textContent = "Ⅱ PAUSE MUSIC";
+  } else {
+    music.pause();
+    pauseMusic.textContent = "▶ PLAY MUSIC";
+  }
+});
+
+/* PREPARE PHOTO */
+function prepareImage() {
+  const temp = document.createElement("canvas");
+  const tctx = temp.getContext("2d");
+
+  temp.width = canvas.width;
+  temp.height = canvas.height;
+
+  const scale = Math.max(
+    canvas.width / image.width,
+    canvas.height / image.height
+  );
+
+  const w = image.width * scale;
+  const h = image.height * scale;
+
+  tctx.drawImage(
+    image,
+    (canvas.width - w) / 2,
+    (canvas.height - h) / 2,
+    w,
+    h
+  );
+
+  pixels = tctx.getImageData(
+    0, 0, canvas.width, canvas.height
+  );
+}
+
+/* WORD PORTRAIT */
+function drawPortrait() {
+  if (!pixels) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#100904";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const data = pixels.data;
+  const step = 8;
+  let wordIndex = 0;
+
+  for (let y = 5; y < canvas.height; y += step) {
+    for (let x = 3; x < canvas.width; x += 13) {
+
+      const index = (y * canvas.width + x) * 4;
+
+      const r = data[index];
+      const g = data[index + 1];
+      const b = data[index + 2];
+
+      const brightness = (r + g + b) / 3;
+      if (brightness < 24) continue;
+
+      const dx = x - pointer.x;
+      const dy = y - pointer.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < 105) {
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+      } else {
+        const gold = Math.max(95, brightness * 0.65);
+        ctx.fillStyle =
+          `rgb(${gold},${gold * 0.62},${gold * 0.34})`;
+      }
+
+      ctx.font = "bold 9px Georgia";
+      ctx.fillText(
+        words[wordIndex % words.length],
+        x,
+        y
+      );
+
+      wordIndex++;
+    }
+  }
+}
+
+/* ANIMATION */
+function startAnimation() {
+  function animate() {
+    if (pixels) drawPortrait();
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+}
+
+/* FINGER AND MOUSE COLOR REVEAL */
+canvas.addEventListener("pointermove", (event) => {
+  const rect = canvas.getBoundingClientRect();
+
+  pointer.x =
+    (event.clientX - rect.left) * canvas.width / rect.width;
+
+  pointer.y =
+    (event.clientY - rect.top) * canvas.height / rect.height;
+});
+
+canvas.addEventListener("pointerleave", () => {
+  pointer.x = -1000;
+  pointer.y = -1000;
+});
+</script>
+
+</body>
+</html>
