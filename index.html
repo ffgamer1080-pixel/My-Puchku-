@@ -89,7 +89,7 @@ function draw(now){
  background();
  if(t<1.0)intro(t);
  if(ready&&t>.48){
-  const pullProgress=clamp((t-.62)/5.62);
+  const pullProgress=clamp((t-1.35)/2.05);
   const p=pullProgress*pullProgress*(3-2*pullProgress);
   const zoom=Math.exp(mix(Math.log(5.45),0,p));
   // Slow, continuous camera pull-out: the close-up words gradually become
