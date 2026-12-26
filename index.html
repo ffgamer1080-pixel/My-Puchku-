@@ -94,34 +94,71 @@ function background(){
  grad.addColorStop(0,'#1b100a');grad.addColorStop(.6,'#090604');grad.addColorStop(1,'#050302');
  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
 }
+const wallWords=[
+ 'Kocham cię','मुझे तुमसे प्यार है','Te dua','Eu te amo','Aš tave myliu',
+ 'Aku cinta kamu','Je t’aime','Ti amo','사랑해','愛してる','我爱你',
+ 'Ik hou van jou','Seni seviyorum','Я тебя люблю','Mi amas vin',
+ 'Ljubim te','Te quiero','I love you','Aloha au iā ʻoe','Ngiyakuthanda',
+ 'Mahal kita','Es tevi mīlu','Jeg elsker deg','Ana behibak'
+];
+function drawWordWall(t){
+ // Four progressive camera stages: large phrases first, then wider and denser.
+ const p=smooth(clamp(t/2.35));
+ const zoom=mix(1.92,.72,p);
+ const fontSize=mix(57,29,p);
+ const stepX=mix(390,205,p),stepY=mix(150,82,p);
+ ctx.save();
+ ctx.fillStyle='#100804';ctx.fillRect(0,0,W,H);
+ ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H/2);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ let index=0;
+ for(let y=-180;y<H+220;y+=stepY){
+  const row=Math.round((y+180)/stepY);
+  for(let x=-stepX;x<W+stepX;x+=stepX){
+   const word=wallWords[(index*7+row*3)%wallWords.length];
+   const px=x+((row%2)*stepX*.48);
+   const warm=(index%4);
+   ctx.save();
+   ctx.font=(warm===0?'700 ':'600 ')+fontSize+'px Georgia,serif';
+   ctx.fillStyle=['#f4c47e','#d99b62','#f8dfb2','#b8794e'][warm];
+   ctx.globalAlpha=.66+(index%3)*.1;
+   ctx.shadowColor='#e8a75e';ctx.shadowBlur=10;
+   ctx.fillText(word,px,y);
+   ctx.restore();index++;
+  }
+ }
+ // The central phrase stays bright while the surrounding language wall pulls back.
+ ctx.textAlign='center';ctx.font='bold '+(fontSize*1.18)+'px Georgia,serif';
+ ctx.fillStyle='#fff0d2';ctx.shadowColor='#ffca78';ctx.shadowBlur=30;
+ ctx.fillText('I love you',360,640);
+ ctx.restore();
+}
 function intro(t){
- const fade=1-smooth((t-.62)/.36);
+ const fade=1-smooth((t-.42)/.5);
  ctx.save();ctx.globalAlpha=fade;ctx.textAlign='center';
- ctx.fillStyle='#fff2df';ctx.shadowColor='#ffc987';ctx.shadowBlur=27;
+ ctx.fillStyle='#fff2df';ctx.shadowColor='#ffc987';ctx.shadowBlur=24;
  ctx.font='italic 29px Georgia,serif';
  ctx.fillText('before 2026 ends,',360,535);
  ctx.fillText('he sent me this',360,578);
- ctx.font='bold 54px Georgia,serif';
- ctx.shadowBlur=34;ctx.fillText('I love you',360,675);
  ctx.restore();
 }
 function draw(now){
  const t=((now-started)%DURATION)/1000;
  background();
- if(t<1.0)intro(t);
- if(ready&&t>.48){
-  const pullProgress=clamp((t-1.35)/2.05);
+ // Begin with a close-up multilingual word wall, then reveal wider,
+ // denser stages exactly like the four reference frames.
+ if(t<2.75)drawWordWall(t);
+ if(t<.95)intro(t);
+ if(ready&&t>2.05){
+  const pullProgress=clamp((t-2.05)/2.45);
   const p=pullProgress*pullProgress*(3-2*pullProgress);
   const zoom=Math.exp(mix(Math.log(5.45),0,p));
-  // Slow, continuous camera pull-out: the close-up words gradually become
-  // smaller and denser until the full colour-matched text portrait is revealed.
   const focusX=360,focusY=mix(645,640,p);
-  const alpha=smooth((t-.48)/.5);
+  const alpha=smooth((t-2.05)/.55);
   ctx.save();ctx.globalAlpha=alpha;
   ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-focusX,-focusY);
   ctx.drawImage(art,0,0);ctx.restore();
  }
- // Subtle cinematic vignette; no captions or readable overlay on the final portrait.
  const vignette=ctx.createRadialGradient(360,625,350,360,640,940);
  vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.28)');
  ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
