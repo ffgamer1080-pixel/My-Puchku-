@@ -34,11 +34,12 @@ function makePortrait(){
  m.drawImage(photo,245,80,650,1155,0,0,W,H);
  const pixels=m.getImageData(0,0,W,H).data;
  a.fillStyle='#080503';a.fillRect(0,0,W,H);
- // Dense, staggered micro-typography: thousands of tiny words form the image.
- const cellW=27,cellH=7;
+ // Extra-dense text pixels. Each row slightly overlaps the next so the
+ // words visually weave together into one continuous photographic portrait.
+ const cellW=19,cellH=5;
  let row=0;
- for(let y=3;y<H;y+=cellH,row++){
-  const offset=(row%2)*13;
+ for(let y=2;y<H;y+=cellH,row++){
+  const offset=(row%2)*9.5;
   let col=0;
   for(let x=-cellW;x<W+cellW;x+=cellW,col++){
    const sx=Math.round(clamp(x+cellW*.52,0,W-1));
@@ -46,20 +47,40 @@ function makePortrait(){
    const k=(sy*W+sx)*4;
    const pr=pixels[k],pg=pixels[k+1],pb=pixels[k+2];
    const lum=(.2126*pr+.7152*pg+.0722*pb)/255;
-   const visibility=clamp((lum-.035)*1.38);
+   const visibility=clamp((lum-.018)*1.72);
    const idx=(row*17+col*11+(row*col)%19)%tokens.length;
    const word=tokens[idx];
-   const size=5.1+visibility*.65;
-   // Keep the sampled hue from the original photo, lifting dark pixels just enough
-   // for the word texture to remain visible without flattening the portrait.
-   const lift=.48+visibility*.52;
+   const size=5.0+visibility*.55;
+   // Preserve the source photo's real colour while boosting contrast in
+   // bright facial features and keeping shadow areas dark.
+   const lift=.58+visibility*.42;
    const rr=Math.round(pr*lift),gg=Math.round(pg*lift),bb=Math.round(pb*lift);
-   a.font='600 '+size.toFixed(1)+'px Arial,sans-serif';
+   a.font='700 '+size.toFixed(1)+'px Arial,sans-serif';
    a.textAlign='left';a.textBaseline='middle';
-   a.fillStyle='rgba('+rr+','+gg+','+bb+','+(0.26+visibility*.74).toFixed(3)+')';
-   a.shadowColor='rgba('+rr+','+gg+','+bb+',.18)';
-   a.shadowBlur=visibility>.72?1.1:0;
-   a.fillText(word,x+offset,y,cellW-1);
+   a.fillStyle='rgba('+rr+','+gg+','+bb+','+(0.34+visibility*.66).toFixed(3)+')';
+   a.shadowColor='rgba('+rr+','+gg+','+bb+',.22)';
+   a.shadowBlur=visibility>.68?1.25:0;
+   // Slightly wider than one cell: adjacent words overlap instead of leaving gaps.
+   a.fillText(word,x+offset,y,cellW+5);
+  }
+ }
+ // A second, half-cell-shifted layer creates the layered/overprinted word texture.
+ row=0;
+ for(let y=4;y<H;y+=cellH*2,row++){
+  const offset=(row%2)*9.5+9;
+  let col=0;
+  for(let x=-cellW;x<W+cellW;x+=cellW,col++){
+   const sx=Math.round(clamp(x+cellW*.52,0,W-1));
+   const sy=Math.round(clamp(y,0,H-1));
+   const k=(sy*W+sx)*4;
+   const pr=pixels[k],pg=pixels[k+1],pb=pixels[k+2];
+   const lum=(.2126*pr+.7152*pg+.0722*pb)/255;
+   const visibility=clamp((lum-.018)*1.72);
+   const idx=(row*13+col*7+5)%tokens.length;
+   a.font='600 4.7px Arial,sans-serif';
+   a.textAlign='left';a.textBaseline='middle';
+   a.fillStyle='rgba('+Math.round(pr*.72)+','+Math.round(pg*.72)+','+Math.round(pb*.72)+','+(0.16+visibility*.24).toFixed(3)+')';
+   a.fillText(tokens[idx],x+offset,y+1,cellW+4);
   }
  }
  a.shadowBlur=0;
