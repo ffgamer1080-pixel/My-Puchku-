@@ -146,6 +146,8 @@ function intro(t){
  ctx.restore();
 }
 function draw(now){
+ if(draw.last && now-draw.last<32){requestAnimationFrame(draw);return;}
+ draw.last=now;
  const t=((now-started)%DURATION)/1000;
  background();
  // Begin with a close-up multilingual word wall, then reveal wider,
@@ -165,8 +167,6 @@ function draw(now){
  const vignette=ctx.createRadialGradient(360,625,350,360,640,940);
  vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.28)');
  ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
- // Limit work on mobile browsers while keeping the camera motion smooth.
- if(!draw.last || now-draw.last>32){draw.last=now;}
  requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
