@@ -1,18 +1,89 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100805"><title>One Love, Every Language</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100805}body{display:grid;place-items:center}#stage{width:min(100vw,56.25vh);height:min(100vh,177.7778vw);display:block;background:#100805;touch-action:manipulation}</style></head><body><canvas id="stage" width="720" height="1280"></canvas><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100805"><title>I Love You in 60 Languages</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100805}body{display:grid;place-items:center}#stage{width:min(100vw,56.25vh);height:min(100vh,177.7778vw);display:block;background:#100805}</style></head><body><canvas id="stage" width="720" height="1280"></canvas><script>
 (()=>{'use strict';
 const c=document.getElementById('stage'),g=c.getContext('2d',{alpha:false}),W=720,H=1280,D=15200;
-const words=['I LOVE YOU','TE AMO','JE T’AIME','TI AMO','ICH LIEBE DICH','愛してる','我爱你','사랑해','MAHAL KITA','ANA UHEBBUK','EU TE AMO','Я ТЕБЯ ЛЮБЛЮ','SAYA CINTA KAMU','मैं तुमसे प्यार करता हूँ','دوست دارم','ผมรักคุณ','KOCHAM CIĘ','LUBIN KA'],langs=['Indonesian','Filipino','Persian','French','Korean','Japanese','Spanish','Hindi','Italian','Portuguese','Arabic','Marathi'];
+const words=['I LOVE YOU','TE AMO','JE T’AIME','TI AMO','ICH LIEBE DICH','愛してる','我爱你','사랑해','MAHAL KITA','ANA UHEBBUK','EU TE AMO','Я ТЕБЯ ЛЮБЛЮ','SAYA CINTA KAMU','मैं तुमसे प्यार करता हूँ','دوست دارم','ผมรักคุณ','KOCHAM CIĘ','LUBIN KA'];
+const langs=['INDONESIAN','FILIPINO','PERSIAN','FRENCH','KOREAN','JAPANESE','SPANISH','HINDI','ITALIAN','PORTUGUESE','ARABIC','MARATHI'];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t)},rnd=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-let photo=new Image(),pixels=[],start=performance.now();const off=document.createElement('canvas');off.width=720;off.height=850;const pctx=off.getContext('2d');
-function prep(){let tmp=document.createElement('canvas');tmp.width=360;tmp.height=520;let q=tmp.getContext('2d');q.drawImage(photo,170,80,800,1155,0,0,360,520);let d=q.getImageData(0,0,360,520).data;for(let y=0;y<520;y+=3)for(let x=0;x<360;x+=2){let i=(y*360+x)*4,L=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;pixels.push({x,y,L})}}
-photo.onload=prep;photo.src='./photo.jpg';
-function bg(t){let z=g.createLinearGradient(0,0,0,H);z.addColorStop(0,'#1a0e09');z.addColorStop(.65,'#0d0705');z.addColorStop(1,'#080504');g.fillStyle=z;g.fillRect(0,0,W,H);for(let i=0;i<1300;i++){let x=rnd(i+Math.floor(t*2)*1700)*W,y=rnd(i*3+5)*850;g.fillStyle='rgba(232,191,153,'+(rnd(i+9)*.065)+')';g.fillRect(x,y,1,1)}}
-function intro(){g.textAlign='center';g.fillStyle='#e5c9ad';g.shadowColor='#c58e67';g.shadowBlur=18;g.font='italic 28px Georgia';g.fillText('before 2026 ends,',360,420);g.fillText('he sent me this',360,460);g.font='bold 48px Georgia';g.fillStyle='#f8dfc5';g.fillText('I love you',360,555);g.shadowBlur=0}
-function wall(t){g.save();g.beginPath();g.rect(0,0,720,850);g.clip();g.textBaseline='middle';for(let y=38;y<850;y+=17)for(let x=-130;x<850;x+=88){let n=Math.floor(x/88)+Math.floor(y/17)*29;g.font=(rnd(n+2)>.8?'italic ':'')+(7+rnd(n+3)*4)+'px Georgia';g.fillStyle='rgba(225,190,157,'+(.25+rnd(n+4)*.42)+')';g.fillText(words[Math.abs(n*7+Math.floor(t*4))%words.length],x+((t*24+y*.15)%88),y)}g.restore()}
-function makePortrait(t){pctx.clearRect(0,0,720,850);pctx.fillStyle='#100805';pctx.fillRect(0,0,720,850);if(!pixels.length)return;let reveal=ease((t-3.25)/1.45);for(let k=0;k<pixels.length;k++){let a=pixels[k],light=clamp((a.L-.035)/.9),density=clamp((a.L-.025)*1.25);if(density<.07)continue;let x=90+a.x*1.5,y=24+a.y*1.52;x+=Math.sin(t*2.1+y*.025)*(t>7.3?11:2);let op=reveal*(.14+density*.76)*(.72+.28*Math.sin(y*.11+t*3)),warm=Math.round(135+light*115);pctx.fillStyle='rgba('+warm+','+Math.round(warm*.78)+','+Math.round(warm*.59)+','+op+')';pctx.font=(5.2+light*1.3)+'px Georgia';pctx.fillText(words[(Math.floor(k/7)+Math.floor(t*2))%words.length],x,y)}pctx.globalCompositeOperation='screen';for(let y=0;y<850;y+=4){pctx.fillStyle='rgba(238,201,166,'+(.025+.025*Math.sin(y*.1+t*4))+')';pctx.fillRect(0,y,720,1)}pctx.globalCompositeOperation='source-over'}
-function portrait(t){makePortrait(t);let z=ease((t-7.7)/7.2),scale=1+z*1.65,fx=360,fy=420;if(t>9&&t<11.6){let a=ease((t-9)/2.6);fy=420+a*160;fx=360+a*15}else if(t>=11.6){let a=ease((t-11.6)/2.8);fx=375-a*85;fy=580-a*120}g.save();g.beginPath();g.rect(0,0,720,850);g.clip();g.translate(360,425);g.scale(scale,scale);g.translate(-fx,-fy);g.drawImage(off,0,0);g.restore();if(t>7.2){g.save();g.beginPath();g.rect(0,0,720,850);g.clip();for(let b=0;b<5;b++){let y=110+b*145+Math.sin(t*1.4+b)*17,shift=((t*155+b*143)%1100)-250;g.fillStyle='rgba(246,211,179,.055)';g.fillRect(0,y-8,720,17);g.font='8px Georgia';g.fillStyle='rgba(255,224,196,.55)';for(let x=-150;x<900;x+=98)g.fillText(words[(b+Math.floor(x/98)+Math.floor(t*2)+40)%words.length],x+shift,y)}g.restore()}}
-function panel(t){g.fillStyle='#100b08';g.fillRect(0,850,720,430);g.textAlign='center';g.fillStyle='#e8d0b8';g.font='italic 18px Georgia';g.fillText(t<5.8?'one love, every language':'until it became you',360,889);g.textAlign='left';g.font='11px Arial';g.fillStyle='rgba(238,220,202,.9)';g.fillText('he wrote “I love you” in 60 languages',28,946);g.fillText('and it turned into me',28,965);g.fillStyle='#211711';g.strokeStyle='rgba(202,161,126,.3)';g.beginPath();g.roundRect(24,990,672,230,8);g.fill();g.stroke();g.fillStyle='#b9a18b';g.font='10px monospace';g.fillText('for her,',42,1015);let lines=['type("I love you")','const words = new Languages(60)','camera.pullFocus("slowly")','words.turnIntoHer(photo)','textureEyes, smile, pearl, glow()','sendHer(link)'],n=Math.min(6,Math.max(2,Math.floor((t-2.5)*.75)+2));g.font='11px monospace';for(let i=0;i<n;i++){g.fillStyle=i===n-1?'#e8b991':'#c8b49e';g.fillText((i+1)+'  '+lines[i],42,1045+i*25)}g.textAlign='center';g.fillStyle='rgba(238,218,198,.8)';g.font='bold 12px Georgia';g.fillText('giftiee.in',360,1252)}
-function render(now){let t=((now-start)%D)/1000;bg(t);if(t<1.15)intro();else if(t<3.3){g.fillStyle='#1a0e09';g.fillRect(0,0,720,850);wall(t);g.textAlign='center';g.font='italic 18px Georgia';g.fillStyle='#ead2ba';g.fillText('one love, every language',360,35)}else portrait(t);if(t>=1.15)panel(t);if(t>3.2){g.textAlign='center';g.font='italic 14px Georgia';g.fillStyle='#e8c9a8';g.fillText(langs[Math.floor((t-3.2)/.95)%langs.length],360,820)}let v=g.createRadialGradient(360,420,250,360,420,800);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.48)');g.fillStyle=v;g.fillRect(0,0,720,850);requestAnimationFrame(render)}
-c.addEventListener('pointerdown',()=>{start=performance.now()});requestAnimationFrame(render);
+let photo=new Image(),points=[],start=performance.now();
+const art=document.createElement('canvas');art.width=720;art.height=1280;const a=art.getContext('2d');
+function prepare(){
+ const tmp=document.createElement('canvas');tmp.width=360;tmp.height=520;const q=tmp.getContext('2d');
+ // Face-centred crop: include hair, face and shoulders from the supplied portrait.
+ q.drawImage(photo,170,80,800,1155,0,0,360,520);
+ const d=q.getImageData(0,0,360,520).data;
+ for(let y=0;y<520;y+=2)for(let x=0;x<360;x+=2){
+  const i=(y*360+x)*4,L=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;
+  points.push({x,y,L});
+ }
+}
+photo.onload=prepare;photo.src='./photo.jpg';
+function background(t){
+ const z=g.createLinearGradient(0,0,0,H);z.addColorStop(0,'#1c100b');z.addColorStop(.55,'#100805');z.addColorStop(1,'#080504');g.fillStyle=z;g.fillRect(0,0,W,H);
+ for(let i=0;i<1500;i++){let x=rnd(i+Math.floor(t*2)*1600)*W,y=rnd(i*3+5)*H;g.fillStyle='rgba(232,191,153,'+(rnd(i+9)*.06)+')';g.fillRect(x,y,1,1)}
+}
+function intro(t){
+ g.textAlign='center';g.fillStyle='#e5c9ad';g.shadowColor='#c58e67';g.shadowBlur=18;
+ g.font='italic 27px Georgia';g.fillText('before 2026 ends,',360,535);g.fillText('he sent me this',360,578);
+ g.font='bold 52px Georgia';g.fillStyle='#f8dfc5';g.fillText('I love you',360,680);g.shadowBlur=0;
+}
+function wordWall(t,alpha=1){
+ g.save();g.globalAlpha=alpha;g.textBaseline='middle';
+ for(let y=32;y<H;y+=21)for(let x=-130;x<850;x+=100){
+  let n=Math.floor(x/100)+Math.floor(y/21)*29,phrase=words[Math.abs(n*7+Math.floor(t*4))%words.length];
+  g.font=(rnd(n+2)>.8?'italic ':'')+(8+rnd(n+3)*4)+'px Georgia';
+  g.fillStyle='rgba(230,195,164,'+(.3+rnd(n+4)*.43)+')';g.fillText(phrase,x+((t*22+y*.12)%100),y);
+ }
+ g.restore();
+}
+function drawTextPortrait(t){
+ a.clearRect(0,0,W,H);a.fillStyle='#100805';a.fillRect(0,0,W,H);if(!points.length)return;
+ const reveal=ease((t-2.65)/1.25);
+ for(let k=0;k<points.length;k++){
+  const p=points[k],L=p.L;
+  // Keep both dark and light facial areas present so eyes, nose and jaw remain legible.
+  const contrast=clamp((L-.04)/.86),op=reveal*(.24+.52*contrast);
+  const x=90+p.x*1.5,y=215+p.y*1.52;
+  const wave=Math.sin(t*2.0+y*.022)*(t>7.2?5:1.2);
+  const v=Math.round(105+contrast*145);
+  a.fillStyle='rgba('+v+','+Math.round(v*.79)+','+Math.round(v*.62)+','+op+')';
+  a.font=(5.4+contrast*1.5)+'px Georgia';
+  a.fillText(words[(Math.floor(k/9)+Math.floor(t*2))%words.length],x+wave,y);
+ }
+ // subtle scan texture over the word mosaic
+ a.globalCompositeOperation='screen';
+ for(let y=0;y<H;y+=5){a.fillStyle='rgba(245,211,180,'+(.018+.014*Math.sin(y*.07+t*3))+')';a.fillRect(0,y,W,1)}
+ a.globalCompositeOperation='source-over';
+}
+function portrait(t){
+ drawTextPortrait(t);
+ // Camera stays on the face; only a restrained move-in happens near the ending.
+ const z=ease((t-8.0)/7.0),scale=1+z*.72;
+ let fx=360,fy=500;
+ if(t>10.2){let k=ease((t-10.2)/4.6);fy=500-k*45}
+ g.save();g.translate(360,640);g.scale(scale,scale);g.translate(-fx,-fy);g.drawImage(art,0,0);g.restore();
+}
+function ribbons(t){
+ if(t<6.8)return;
+ g.save();for(let b=0;b<6;b++){
+  const y=170+b*170+Math.sin(t*1.35+b)*15,shift=((t*115+b*137)%1050)-240;
+  g.fillStyle='rgba(245,210,179,.045)';g.fillRect(0,y-9,W,18);
+  g.font='9px Georgia';g.fillStyle='rgba(255,226,201,.55)';
+  for(let x=-180;x<900;x+=108)g.fillText(words[(b+Math.floor(x/108)+Math.floor(t*2)+40)%words.length],x+shift,y);
+ }g.restore();
+}
+function labels(t){
+ const idx=Math.floor((t-3.3)/.95)%langs.length;
+ g.textAlign='center';g.font='bold 12px Arial';g.fillStyle='rgba(247,218,194,.9)';
+ g.fillText(langs[(idx+langs.length)%langs.length],360,1160);
+}
+function render(now){
+ const t=((now-start)%D)/1000;background(t);
+ if(t<1.15){intro(t)}
+ else if(t<3.25){wordWall(t);g.textAlign='center';g.font='bold 17px Georgia';g.fillStyle='#ead2ba';g.fillText('I LOVE YOU',360,72);g.font='italic 12px Georgia';g.fillText('60 LANGUAGES',360,96)}
+ else{wordWall(t,.12*(1-ease((t-3.1)/1.1)));portrait(t);ribbons(t);labels(t)}
+ const v=g.createRadialGradient(360,640,330,360,640,900);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.43)');g.fillStyle=v;g.fillRect(0,0,W,H);
+ requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
 })();
 </script></body></html>
