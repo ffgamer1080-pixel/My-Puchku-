@@ -102,14 +102,16 @@ const wallWords=[
  'Mahal kita','Es tevi mīlu','Jeg elsker deg','Ana behibak'
 ];
 function drawWordWall(t){
- // Four progressive camera stages: large phrases first, then wider and denser.
+ // Calculate zoomed positions in output pixels: text is rasterized at its
+ // final size, so the active focal words remain crisp during camera motion.
  const p=smooth(clamp(t/2.35));
  const zoom=mix(1.92,.72,p);
  const fontSize=mix(57,29,p);
  const stepX=mix(390,205,p),stepY=mix(150,82,p);
+ const sx=x=>(x-W/2)*zoom+W/2;
+ const sy=y=>(y-H/2)*zoom+H/2;
  ctx.save();
  ctx.fillStyle='#100804';ctx.fillRect(0,0,W,H);
- ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H/2);
  ctx.textAlign='center';ctx.textBaseline='middle';
  let index=0;
  for(let y=-180;y<H+220;y+=stepY){
@@ -117,20 +119,25 @@ function drawWordWall(t){
   for(let x=-stepX;x<W+stepX;x+=stepX){
    const word=wallWords[(index*7+row*3)%wallWords.length];
    const px=x+((row%2)*stepX*.48);
-   const warm=(index%4);
+   const warm=index%4;
+   const focal=Math.abs(sx(px)-W/2)<W*.43 && Math.abs(sy(y)-H/2)<H*.43;
    ctx.save();
-   ctx.font=(warm===0?'700 ':'600 ')+fontSize+'px Georgia,serif';
+   ctx.font=(warm===0?'700 ':'600 ')+(fontSize*zoom)+'px Georgia,serif';
    ctx.fillStyle=['#f4c47e','#d99b62','#f8dfb2','#b8794e'][warm];
-   ctx.globalAlpha=.66+(index%3)*.1;
-   ctx.shadowColor='#e8a75e';ctx.shadowBlur=10;
-   ctx.fillText(word,px,y);
+   ctx.globalAlpha=.72+(index%3)*.08;
+   if(!focal)ctx.filter='blur(1.15px)';
+   ctx.shadowColor='#e8a75e';ctx.shadowBlur=focal?8:5;
+   ctx.fillText(word,sx(px),sy(y));
    ctx.restore();index++;
   }
  }
- // The central phrase stays bright while the surrounding language wall pulls back.
- ctx.textAlign='center';ctx.font='bold '+(fontSize*1.18)+'px Georgia,serif';
- ctx.fillStyle='#fff0d2';ctx.shadowColor='#ffca78';ctx.shadowBlur=30;
+ ctx.save();
+ ctx.filter='none';ctx.globalAlpha=1;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='bold '+(fontSize*zoom*1.18)+'px Georgia,serif';
+ ctx.fillStyle='#fff0d2';ctx.shadowColor='#ffca78';ctx.shadowBlur=24;
  ctx.fillText('I love you',360,640);
+ ctx.restore();
  ctx.restore();
 }
 function intro(t){
