@@ -1,80 +1,114 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090604"><title>One Love, Every Language ♡</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050307">
+<title>Love letter portrait ♡</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090604;color:#f4e5d2;font-family:Georgia,serif}body{overflow-x:hidden}
-#intro{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse,#382419,#160e09 58%,#070504);transition:opacity 1s,visibility 1s;cursor:pointer}
-#intro.hide{opacity:0;visibility:hidden}.small{font:11px Arial;letter-spacing:5px;color:#c9a47c}.introLove{font-size:clamp(48px,13vw,76px);font-weight:bold;color:#fff0db;text-shadow:0 0 25px #c58a51;animation:pulse 2s infinite alternate}.tap{font:10px Arial;letter-spacing:3px;color:#c7a17c;margin-top:28px}
-@keyframes pulse{to{filter:brightness(1.4);text-shadow:0 0 38px #e5b77d}}
-main{width:min(100%,560px);margin:auto;padding:18px 12px 28px;opacity:0;transition:opacity 1s}main.show{opacity:1}
-h1{text-align:center;font-size:clamp(19px,5vw,25px);font-weight:400;font-style:italic;color:#e7c9a7;margin:4px 0 12px}
-.stage{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#090604;border:1px solid #5d402b;box-shadow:0 10px 35px #000}
-#words{display:block;width:100%;height:100%}
-.info{text-align:center;font:10px Arial;letter-spacing:3px;color:#c7a17c;margin:14px 0 6px;min-height:14px}
-.caption{text-align:center;font-size:13px;line-height:1.7;color:#e7d4bf;margin:10px auto 14px}
-#music{position:fixed;right:12px;top:12px;z-index:7;border:1px solid #876344;background:#1c120c;color:#f4e5d2;border-radius:20px;padding:8px 12px;font:10px Arial;display:none}
-footer{text-align:center;font:10px Arial;letter-spacing:3px;color:#927455;margin-top:18px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
-<audio id="song" src="./music.mp3" loop preload="auto"></audio>
-<section id="intro"><div class="small">A LITTLE SURPRISE</div><div class="introLove">I love you</div><div class="small">IN 60 LANGUAGES</div><div class="tap">TAP TO BEGIN ♡</div></section>
-<button id="music">Ⅱ MUSIC</button>
-<main id="main"><h1>One feeling. Sixty languages.</h1>
-<div class="stage"><canvas id="words" aria-label="Portrait formed entirely from multilingual love phrases"></canvas></div>
-<div class="info" id="language">ENGLISH · I LOVE YOU</div>
-<p class="caption">Every little word comes together<br>to make one beautiful picture. ♡</p><footer>MADE WITH LOVE</footer></main>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#050307;color:#f6e6ee;font-family:system-ui,sans-serif}
+body{min-height:100svh;display:flex;justify-content:center;align-items:center;overflow:hidden}
+#stage{display:block;max-width:100vw;max-height:100svh;object-fit:contain;cursor:crosshair;touch-action:pan-y}
+#ui{position:fixed;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:2}
+button,label.btn{background:#24121d;color:#ffd6ea;border:1px solid #6b3657;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}
+#hint{position:fixed;left:12px;right:12px;top:50%;transform:translateY(-50%);text-align:center;opacity:.72;pointer-events:none;font-size:13px}
+#credit{position:fixed;right:12px;bottom:10px;font-size:11px;opacity:.5}
+@media(max-width:480px){#ui{left:8px;top:8px;gap:6px}button,label.btn{font-size:12px;padding:8px 9px}}
+</style>
+</head>
+<body>
+<div id="ui">
+  <label class="btn">📷 Choose a photo<input id="file" type="file" accept="image/*" hidden></label>
+  <button id="save" type="button">Save PNG</button>
+</div>
+<div id="hint">Your love-letter portrait is loading…</div>
+<canvas id="stage"></canvas>
+<div id="credit">starter concept · @arpita_techai</div>
 <script>
-(()=>{
-const phrases=[
-["I LOVE YOU","ENGLISH"],["TE AMO","SPANISH"],["JE T’AIME","FRENCH"],["ICH LIEBE DICH","GERMAN"],["TI AMO","ITALIAN"],["EU TE AMO","PORTUGUESE"],["Я ТЕБЯ ЛЮБЛЮ","RUSSIAN"],["愛してる","JAPANESE"],["사랑해","KOREAN"],["我愛你","CHINESE"],["मैं तुमसे प्यार करता हूँ","HINDI"],["مجھ سے محبت کرو","URDU"],["أحبك","ARABIC"],["SENI SEVIYORUM","TURKISH"],["Σ'ΑΓΑΠΩ","GREEK"],["IK HOU VAN JOU","DUTCH"],["JAG ÄLSKAR DIG","SWEDISH"],["KOCHAM CIĘ","POLISH"],["MILUJI TĚ","CZECH"],["TE IUBESC","ROMANIAN"],["SZERETLEK","HUNGARIAN"],["NAKUPENDA","SWAHILI"],["MAHAL KITA","FILIPINO"],["TÔI YÊU BẠN","VIETNAMESE"],["MINÄ RAKASTAN SINUA","FINNISH"],["JEG ELSKER DIG","DANISH"],["MAITE ZAITUT","BASQUE"],["AŠ TAVE MYLIU","LITHUANIAN"],["VOLIM TE","CROATIAN"],["TE QUIERO","SPANISH"]];
-const intro=document.querySelector('#intro'),main=document.querySelector('#main'),canvas=document.querySelector('#words'),ctx=canvas.getContext('2d'),label=document.querySelector('#language'),music=document.querySelector('#song'),btn=document.querySelector('#music');
-const img=new Image();img.src='./photo.jpg';
-let W=0,H=0,D=1,t=0,active=false,start=0,raf=0,pixels=null,off=null,offctx=null;
-const cellW=43,cellH=9;
-function setup(){
- const r=canvas.getBoundingClientRect();D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;
- canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);
- if(img.complete&&img.naturalWidth){off=document.createElement('canvas');off.width=Math.round(W);off.height=Math.round(H);offctx=off.getContext('2d',{willReadFrequently:true});
- const s=Math.max(W/img.naturalWidth,H/img.naturalHeight),dw=img.naturalWidth*s,dh=img.naturalHeight*s;
- offctx.fillStyle='#090604';offctx.fillRect(0,0,W,H);offctx.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);pixels=offctx.getImageData(0,0,W,H).data;}
- draw();
-}
-function sample(x,y){const xx=Math.max(0,Math.min(W-1,Math.round(x))),yy=Math.max(0,Math.min(H-1,Math.round(y))),p=(yy*Math.round(W)+xx)*4;return pixels?[pixels[p],pixels[p+1],pixels[p+2]]:[130,90,60]}
-function draw(){
- if(!W||!H)return;ctx.fillStyle='#090604';ctx.fillRect(0,0,W,H);
- const elapsed=(performance.now()-start)/1000,progress=active?Math.max(0,Math.min(1,(elapsed-1.1)/3.7)):0;
- const cols=Math.ceil(W/cellW)+2,rows=Math.ceil(H/cellH)+1;
- let n=0;
- for(let row=0;row<rows;row++){
-  const y=row*cellH+5;
-  const wave=Math.sin(t*.045+row*.34)* (progress>0?5:0);
-  const ribbon=Math.sin(t*.018+row*.16);
-  for(let col=-1;col<cols;col++){
-   const x=col*cellW+wave;
-   const [r,g,b]=sample(x+cellW/2,y);
-   const lum=.2126*r+.7152*g+.0722*b;
-   const phrase=phrases[(n+Math.floor(t/13))%phrases.length];
-   // Image brightness controls text weight and warm ink; no source photo is drawn on screen.
-   const brightness=Math.max(0,Math.min(1,(lum-10)/225));
-   const font=4.6+brightness*2.1;
-   const alpha=progress===0?.66:(.38+brightness*.62)*(.72+progress*.28);
-   const warmR=Math.round(112+brightness*125),warmG=Math.round(75+brightness*104),warmB=Math.round(48+brightness*78);
-   ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='rgb('+warmR+','+warmG+','+warmB+')';
-   ctx.font=(brightness>.62?'bold ':'')+font+'px Georgia,serif';
-   ctx.textBaseline='middle';ctx.fillText(phrase[0],x,y,cellW-2);ctx.restore();n++;
+// Love letter portrait: the image is reconstructed entirely from multilingual text.
+// Move or touch the words to reveal the photograph's original colours.
+const WORDS = ['I love you','मैं तुमसे प्यार करती हूँ','আমি তোমাকে ভালোবাসি',"Je t'aime",'Te amo','Ti amo','Ich liebe dich','사랑해','愛してる','Seni seviyorum','Eu te amo','Я тебя люблю'];
+const FONT_PX = 9;
+const LINE = 11;
+const HOVER = 70;
+const cv=document.getElementById('stage'),ctx=cv.getContext('2d');
+const src=document.createElement('canvas'),sx=src.getContext('2d',{willReadFrequently:true});
+let words=[],pixels=null,W=0,H=0,D=1,mouse={x:-999,y:-999},raf=0,photoURL=null;
+let sourceImage=new Image();
+ctx.textBaseline='middle';
+
+function layout(img){
+  const maxH=Math.max(240,Math.min(window.innerHeight-18,900));
+  const maxW=Math.max(180,window.innerWidth-12);
+  const scale=Math.min(maxH/img.height,maxW/img.width);
+  W=Math.max(1,Math.round(img.width*scale));H=Math.max(1,Math.round(img.height*scale));
+  D=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(W*D);cv.height=Math.round(H*D);
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  ctx.setTransform(D,0,0,D,0,0);
+  src.width=W;src.height=H;
+  sx.fillStyle='#050307';sx.fillRect(0,0,W,H);sx.drawImage(img,0,0,W,H);
+  pixels=sx.getImageData(0,0,W,H).data;
+  ctx.font='600 '+FONT_PX+'px serif';ctx.textBaseline='middle';
+  words=[];
+  for(let y=LINE/2;y<H;y+=LINE){
+    let x=-Math.random()*40;
+    while(x<W){
+      const text=WORDS[Math.floor(Math.random()*WORDS.length)];
+      const width=ctx.measureText(text).width;
+      const cx=Math.min(W-1,Math.max(0,Math.round(x+width/2))),cy=Math.min(H-1,Math.max(0,Math.round(y)));
+      const i=(cy*W+cx)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+      words.push({text,x,y,width,r,g,b,lum:(.299*r+.587*g+.114*b)/255,seed:Math.random()*10});
+      x+=width+4;
+    }
   }
- }
- // Soft moving horizontal highlight makes the word mosaic feel alive without covering the face.
- if(progress>.15){const sy=((t*1.55)%(H+100))-50,grad=ctx.createLinearGradient(0,sy-35,0,sy+35);
- grad.addColorStop(0,'rgba(225,180,126,0)');grad.addColorStop(.5,'rgba(225,180,126,.10)');grad.addColorStop(1,'rgba(225,180,126,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);}
- const p=phrases[Math.floor(t/68)%phrases.length];label.textContent=p[1]+' · '+p[0];
+  document.getElementById('hint').style.display='none';
 }
-function animate(){if(!active)return;t++;draw();raf=requestAnimationFrame(animate)}
-function begin(){if(active)return;active=true;intro.classList.add('hide');main.classList.add('show');btn.style.display='block';start=performance.now();setup();try{music.play()}catch(e){}animate()}
-intro.addEventListener('click',begin);btn.addEventListener('click',async()=>{if(music.paused){try{await music.play();btn.textContent='Ⅱ MUSIC'}catch(e){}}else{music.pause();btn.textContent='▶ MUSIC'}});
-img.onload=()=>{if(W)setup()};img.onerror=()=>{label.textContent='photo.jpg NOT FOUND'};
-window.addEventListener('resize',()=>{if(active)setup()},{passive:true});
-if('ResizeObserver'in window)new ResizeObserver(()=>{if(active)setup()}).observe(document.querySelector('.stage'));
-})();
-</script></body></html>
+function draw(t){
+  if(W&&H){
+    ctx.fillStyle='#050307';ctx.fillRect(0,0,W,H);
+    ctx.font='600 '+FONT_PX+'px serif';ctx.textBaseline='middle';
+    for(const wd of words){
+      const dx=wd.x+wd.width/2-mouse.x,dy=wd.y-mouse.y;
+      const near=Math.exp(-(dx*dx+dy*dy)/(HOVER*HOVER));
+      const grey=Math.round(255*Math.pow(wd.lum,1.2));
+      const r=Math.round(grey+(wd.r-grey)*near),g=Math.round(grey+(wd.g-grey)*near),b=Math.round(grey+(wd.b-grey)*near);
+      const lift=near*6*Math.sin(t/400+wd.seed);
+      ctx.fillStyle='rgb('+r+','+g+','+b+')';
+      ctx.fillText(wd.text,wd.x,wd.y-lift);
+    }
+  }
+  raf=requestAnimationFrame(draw);
+}
+function loadImage(img){
+  if(photoURL){URL.revokeObjectURL(photoURL);photoURL=null}
+  sourceImage=img;layout(img);
+}
+document.getElementById('file').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{photoURL=url;layout(img)};
+  img.onerror=()=>{URL.revokeObjectURL(url);document.getElementById('hint').textContent='Could not load that photo. Please choose another.';document.getElementById('hint').style.display='block'};
+  img.src=url;
+});
+function setPointer(e){
+  const r=cv.getBoundingClientRect();
+  mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;
+}
+cv.addEventListener('pointermove',setPointer);
+cv.addEventListener('pointerdown',setPointer);
+cv.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-999});
+document.getElementById('save').addEventListener('click',()=>{
+  if(!W||!H)return;
+  const a=document.createElement('a');a.download='love-letter-portrait.png';a.href=cv.toDataURL('image/png');a.click();
+});
+// Load the photo already present in the GitHub repository.
+sourceImage.onload=()=>layout(sourceImage);
+sourceImage.onerror=()=>{document.getElementById('hint').textContent='Add photo.jpg to the repository root, or choose a photo above.'};
+sourceImage.src='./photo.jpg';
+window.addEventListener('resize',()=>{if(sourceImage&&sourceImage.complete&&sourceImage.naturalWidth)layout(sourceImage)});
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
